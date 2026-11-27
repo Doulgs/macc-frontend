@@ -7,7 +7,7 @@ import { Button } from '../../button';
 import { useModalContext } from '../core/modal-context';
 export function ModalHeader({
   title,
-  subtitle,
+  subtitle = 'Confira as informações e conclua a ação.',
   icon,
   className,
 }: {
@@ -20,13 +20,13 @@ export function ModalHeader({
   return (
     <header
       className={cn(
-        'dialog-header relative z-10 flex shrink-0 items-center gap-4 border-b border-border bg-card px-4 py-4 shadow-card sm:px-6',
+        'dialog-header relative z-10 flex shrink-0 items-center gap-3 border-b border-border bg-card px-4 py-3 shadow-card',
         className,
       )}
     >
       <span
         aria-hidden="true"
-        className="dialog-icon grid size-11 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground shadow-card [&_svg]:size-5"
+        className="dialog-icon grid size-10 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground shadow-card [&_svg]:size-5"
       >
         {icon ?? <PanelsTopLeft />}
       </span>

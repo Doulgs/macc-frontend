@@ -31,7 +31,7 @@ export function SelectContent({ children }: { children?: ReactNode }) {
               <Select.ScrollUpButton className="grid min-h-6 place-items-center">
                 <ChevronUp size={16} />
               </Select.ScrollUpButton>
-              <Select.Viewport>
+              <Select.Viewport className="space-y-0.5">
                 {children ?? options.map((option) => <SelectItem key={option.value} {...option} />)}
               </Select.Viewport>
               <Select.ScrollDownButton className="grid min-h-6 place-items-center">

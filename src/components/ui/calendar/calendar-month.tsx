@@ -1,8 +1,7 @@
 'use client';
 import { useRef } from 'react';
 import { cn } from '@/utils';
-import type { DateRange } from '../core/date-range-types';
-import { monthDays, shiftDate } from '../utils/calendar';
+import { monthDays, shiftDate } from './calendar-utils';
 export function CalendarMonth({
   month,
   range,
@@ -11,7 +10,7 @@ export function CalendarMonth({
   onHover,
 }: {
   month: string;
-  range: DateRange;
+  range: { startDate: string; endDate: string };
   onSelect: (value: string) => void;
   hovered: string;
   onHover: (value: string) => void;

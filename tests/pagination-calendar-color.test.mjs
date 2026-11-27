@@ -7,7 +7,7 @@ import {
   isCivilDate,
   validDateRange,
   shiftDate,
-} from '../src/components/ui/date-range-picker/utils/calendar.ts';
+} from '../src/components/ui/calendar/calendar-utils.ts';
 import {
   normalizeHex,
   hexToRgb,

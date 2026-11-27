@@ -177,7 +177,12 @@ export function ResourceForm({
       open
       onOpenChange={onClose}
       title={title}
-      description={description}
+      description={
+        description ??
+        (destructive
+          ? 'Confira os dados antes de confirmar esta operação.'
+          : 'Preencha os campos abaixo para salvar o registro.')
+      }
       busy={busy}
       composed
     >

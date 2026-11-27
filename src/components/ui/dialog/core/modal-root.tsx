@@ -7,7 +7,7 @@ export function ModalRoot({
   onOpenChange,
   children,
   busy = false,
-  hasDescription = false,
+  hasDescription = true,
   closeOnBackdrop = false,
   onClose,
   onExitComplete,

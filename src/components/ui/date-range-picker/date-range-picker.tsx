@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Popover } from '@/components/ui/popover';
 import type { DateRangePickerProps } from './core/date-range-types';
 import { DateRangeContent } from './parts/date-range-content';
-import { formatCivilDate } from './utils/calendar';
+import { formatCivilDate } from '@/components/ui/calendar';
 export function DateRangePicker({
   label = 'Selecionar período',
   className,

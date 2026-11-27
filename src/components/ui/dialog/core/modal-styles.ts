@@ -10,4 +10,4 @@ export const modalContentClass =
 export const modalBodyClass =
   'dialog-body min-h-0 flex-1 overflow-y-auto overscroll-contain bg-modal-body px-5 py-6 sm:px-6';
 export const modalFooterClass =
-  'dialog-actions flex shrink-0 flex-wrap items-center justify-end gap-3 border-t border-border bg-card px-5 py-4 sm:px-6 [&_.button-outline]:border-transparent [&_.button-outline]:bg-transparent [&_.button-outline]:text-muted-foreground [&_.button-outline:hover]:bg-muted';
+  'dialog-actions flex shrink-0 flex-wrap items-center justify-end gap-3 border-t border-border bg-card px-4 py-3 [&_.button-outline]:border-transparent [&_.button-outline]:bg-transparent [&_.button-outline]:text-muted-foreground [&_.button-outline:hover]:bg-muted';

@@ -2,9 +2,15 @@
 import { useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Field, Input } from '@/components/ui/fields';
-import { CalendarMonth } from './calendar-month';
-import { formatCivilDate, shiftMonth, validDateRange, isCivilDate } from '../utils/calendar';
+import { Field } from '@/components/ui/fields';
+import { DatePicker } from '@/components/ui/date-picker';
+import {
+  CalendarMonth,
+  formatCivilDate,
+  shiftMonth,
+  validDateRange,
+  isCivilDate,
+} from '@/components/ui/calendar';
 import type { DateRangePickerProps } from '../core/date-range-types';
 export function DateRangeContent({
   value,
@@ -99,26 +105,22 @@ export function DateRangeContent({
           <div className="mt-4 grid grid-cols-2 gap-3">
             <Field label="Início">
               {(props) => (
-                <Input
+                <DatePicker
                   {...props}
-                  type="date"
                   value={draft.startDate}
-                  onChange={(event) => {
-                    const startDate = event.target.value;
+                  onValueChange={(startDate) => {
                     setDraft((current) => ({ ...current, startDate }));
-                    if (isCivilDate(event.target.value)) setMonth(event.target.value.slice(0, 7));
+                    if (isCivilDate(startDate)) setMonth(startDate.slice(0, 7));
                   }}
                 />
               )}
             </Field>
             <Field label="Fim">
               {(props) => (
-                <Input
+                <DatePicker
                   {...props}
-                  type="date"
                   value={draft.endDate}
-                  onChange={(event) => {
-                    const endDate = event.target.value;
+                  onValueChange={(endDate) => {
                     setDraft((current) => ({ ...current, endDate }));
                   }}
                 />

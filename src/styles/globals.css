@@ -45,6 +45,7 @@
   --color-chart-category-a: var(--chart-category-a);
   --color-chart-category-b: var(--chart-category-b);
   --shadow-card: var(--elevation-card);
+  --shadow-input: var(--elevation-input);
   --shadow-popover: var(--elevation-popover);
   --shadow-dialog: var(--elevation-dialog);
 

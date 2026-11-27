@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Field, inputClassName, Textarea, Input } from '@/components/ui/fields';
 import { Select } from '@/components/ui/select';
+import { DatePicker } from '@/components/ui/date-picker';
 import { normalizePage, type ApiPage, type ApiRow } from '@/api';
 import { useScopedQuery } from '@/contexts/workspace';
 import { rowName } from '../utils/row-name';
@@ -95,6 +96,16 @@ export function ResourceField({
                 </div>
               )}
             </>
+          );
+        if (spec.type === 'date')
+          return (
+            <DatePicker
+              {...props}
+              name={name}
+              value={value ?? ''}
+              required={spec.required}
+              onValueChange={onChange}
+            />
           );
         if (spec.type === 'textarea')
           return <Textarea {...common} rows={3} maxLength={spec.max ?? 500} />;

@@ -59,7 +59,7 @@ export function TeamScreen() {
   }
   const result = members.data ? normalizePage(members.data) : undefined;
   return (
-    <>
+    <section data-layout="list-page" className="flex min-h-0 flex-col lg:h-full">
       <PageHeading
         eyebrow="Configurações"
         title="Equipe"
@@ -72,7 +72,7 @@ export function TeamScreen() {
           )
         }
       />
-      <List>
+      <List className="flex-1">
         <List.Header>
           <h2 className="text-sm font-semibold">Pessoas do workspace</h2>
         </List.Header>
@@ -83,7 +83,7 @@ export function TeamScreen() {
         ) : !result?.items.length ? (
           <EmptyState title="Nenhum membro encontrado" />
         ) : (
-          <div className="table-overflow min-w-0 overflow-x-auto">
+          <List.Body className="table-overflow">
             <List.Table>
               <thead>
                 <tr>
@@ -135,7 +135,7 @@ export function TeamScreen() {
                 ))}
               </tbody>
             </List.Table>
-          </div>
+          </List.Body>
         )}
         {result && (
           <List.Footer>
@@ -221,6 +221,6 @@ export function TeamScreen() {
           </Dialog>
         )}
       </ModalPresence>
-    </>
+    </section>
   );
 }

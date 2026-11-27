@@ -13,7 +13,7 @@ export const ListFooter = forwardRef<HTMLDivElement, ListSlotProps>(function Lis
       ref={ref}
       data-slot="list-footer"
       className={cn(
-        'flex min-w-0 flex-wrap items-center justify-between gap-4 border-t border-border/50 px-4 py-5 text-sm text-muted-foreground sm:px-6',
+        'mt-auto flex min-w-0 shrink-0 flex-wrap items-center justify-between gap-4 border-t border-border/50 px-4 py-5 text-sm text-muted-foreground sm:px-6',
         className,
       )}
       {...props}

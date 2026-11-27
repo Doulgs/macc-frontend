@@ -18,7 +18,7 @@ export function Dialog({
   composed = false,
 }: DialogProps) {
   return (
-    <ModalRoot open={open} onOpenChange={onOpenChange} busy={busy} hasDescription={!!description}>
+    <ModalRoot open={open} onOpenChange={onOpenChange} busy={busy} hasDescription>
       <ModalPortal>
         <ModalOverlay />
         <ModalContent size={size}>

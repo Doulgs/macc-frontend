@@ -35,7 +35,7 @@ export function NotificationsScreen() {
     onError: (error) => toast.error(errorMessage(error)),
   });
   return (
-    <>
+    <section data-layout="list-page" className="flex min-h-0 flex-col lg:h-full">
       <PageHeading
         eyebrow="Workspace"
         title="Notificações"
@@ -51,9 +51,9 @@ export function NotificationsScreen() {
           detail="Os avisos de automações e pedidos de aprovação aparecem aqui."
         />
       ) : (
-        <List>
+        <List className="flex-1">
           <List.Body asChild>
-            <ul className="m-0 list-none overflow-hidden rounded-2xl bg-card p-0 [&_li]:grid [&_li]:grid-cols-[auto_minmax(0,1fr)] [&_li]:items-center [&_li]:gap-3 [&_li]:p-4 [&_li>svg]:text-primary [&_p]:mt-1 [&_p]:text-sm [&_p]:text-muted-foreground sm:[&_li]:grid-cols-[auto_minmax(0,1fr)_auto]">
+            <ul className="m-0 list-none rounded-2xl bg-card p-0 [&_li]:grid [&_li]:grid-cols-[auto_minmax(0,1fr)] [&_li]:items-center [&_li]:gap-3 [&_li]:p-4 [&_li>svg]:text-primary [&_p]:mt-1 [&_p]:text-sm [&_p]:text-muted-foreground sm:[&_li]:grid-cols-[auto_minmax(0,1fr)_auto]">
               {notices.data.map((notice) => (
                 <List.Item asChild key={notice.id}>
                   <li key={notice.id}>
@@ -94,6 +94,6 @@ export function NotificationsScreen() {
           </List.Body>
         </List>
       )}
-    </>
+    </section>
   );
 }

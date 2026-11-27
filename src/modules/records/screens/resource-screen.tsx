@@ -1,4 +1,5 @@
 'use client';
+import { DatePicker } from '@/components/ui/date-picker';
 import { ModalPresence } from '@/components/ui/dialog';
 import { useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
@@ -8,7 +9,7 @@ import { SearchInput } from '@/components/ui/search-input';
 import { List } from '@/components/ui/list';
 import { Pagination } from '@/components/ui/pagination';
 import { Button } from '@/components/ui/button';
-import { Field, Input } from '@/components/ui/fields';
+import { Field } from '@/components/ui/fields';
 import { Select } from '@/components/ui/select';
 import { FilterPopover } from '@/components/ui/filter-popover';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/feedback';
@@ -154,12 +155,10 @@ export function ResourceScreen({
         (['startDate', 'endDate'] as const).map((key, index) => (
           <Field key={key} label={index ? 'Até' : 'De'}>
             {(props) => (
-              <Input
+              <DatePicker
                 {...props}
-                type="date"
-
-                value={draft[key]}
-                onChange={(e) => setDraft({ ...draft, [key]: e.target.value })}
+                value={draft[key] ?? ''}
+                onValueChange={(value) => setDraft((current) => ({ ...current, [key]: value }))}
               />
             )}
           </Field>
@@ -204,7 +203,7 @@ export function ResourceScreen({
     </form>
   );
   return (
-    <>
+    <section data-layout="list-page" className="flex min-h-0 flex-col lg:h-full">
       <PageHeading
         eyebrow={spec.group}
         title={spec.title}
@@ -224,7 +223,7 @@ export function ResourceScreen({
           </>
         }
       />
-      <List>
+      <List className="flex-1">
         {permitted && (
           <List.Header>
             <form
@@ -331,6 +330,6 @@ export function ResourceScreen({
           />
         )}
       </ModalPresence>
-    </>
+    </section>
   );
 }

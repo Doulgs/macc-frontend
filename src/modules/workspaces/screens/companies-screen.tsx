@@ -32,7 +32,7 @@ export function CompaniesScreen({ startCreating = false }: { startCreating?: boo
     if (startCreating) router.replace('/configuracoes/empresa');
   }
   return (
-    <>
+    <section data-layout="list-page" className="flex min-h-0 flex-col lg:h-full">
       <PageHeading
         eyebrow="Configurações"
         title="Empresas"
@@ -49,7 +49,7 @@ export function CompaniesScreen({ startCreating = false }: { startCreating?: boo
         <span>Identificador da conta</span>
         <code>{session.account.slug}</code>
       </div>
-      <List>
+      <List className="flex-1">
         <List.Header>
           <SearchInput
             aria-label="Buscar empresas"
@@ -115,6 +115,6 @@ export function CompaniesScreen({ startCreating = false }: { startCreating?: boo
           <CompanyEditor company={editing ?? undefined} onClose={close} onSave={saved} />
         )}
       </ModalPresence>
-    </>
+    </section>
   );
 }

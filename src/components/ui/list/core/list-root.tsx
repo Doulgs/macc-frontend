@@ -12,7 +12,10 @@ export const ListRoot = forwardRef<HTMLDivElement, ListSlotProps>(function ListR
     <Component
       ref={ref}
       data-slot="list"
-      className={cn('min-w-0 overflow-hidden rounded-3xl bg-card text-foreground', className)}
+      className={cn(
+        'flex min-h-0 min-w-0 flex-col overflow-hidden rounded-3xl bg-card text-foreground',
+        className,
+      )}
       {...props}
     />
   );

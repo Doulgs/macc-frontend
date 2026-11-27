@@ -30,7 +30,7 @@ export function ModalProvider({ children }: { children: ReactNode }) {
           onOpenChange={(open) => {
             if (!open) store.close(instance.id);
           }}
-          hasDescription={!!instance.options.description}
+          hasDescription
           closeOnBackdrop={instance.options.closeOnBackdrop}
           layer={instance.layer}
           onExitComplete={() => store.remove(instance.id)}

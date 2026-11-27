@@ -212,7 +212,7 @@ export function Frame({
             className="app-surface min-h-0 min-w-0 flex-1 rounded-tl-[28px] bg-background outline-offset-[-3px] lg:overflow-auto"
             tabIndex={-1}
           >
-            <div className="app-content mx-auto w-full max-w-[1920px] p-4 sm:p-5 lg:p-6">
+            <div className="app-content mx-auto w-full max-w-[1920px] p-4 sm:p-5 lg:p-6 lg:has-[[data-layout=list-page]]:h-full">
               {children}
             </div>
           </main>
@@ -232,7 +232,10 @@ export function Frame({
               searchInput.current?.focus();
             }}
           >
-            <Modal.Header title="Buscar página" />
+            <Modal.Header
+              title="Buscar página"
+              subtitle="Encontre e acesse as páginas do seu workspace."
+            />
             <Modal.Body className="grid gap-4">
               <SearchInput
                 ref={searchInput}
