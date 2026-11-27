@@ -1,0 +1,52 @@
+export type Option = { value: string; label: string };
+
+export type FieldSpec = {
+  key: string;
+  label: string;
+  type?: 'text' | 'date' | 'amount' | 'number' | 'email' | 'select' | 'textarea';
+  required?: boolean;
+  default?: string | number;
+  options?: Option[];
+  resource?: string;
+  params?: object;
+  full?: boolean;
+  min?: number;
+  max?: number;
+  zero?: boolean;
+};
+
+export type ColumnSpec = {
+  key: string;
+  label: string;
+  type?: 'money' | 'date' | 'status' | 'link' | 'kind' | 'number';
+  aliases?: string[];
+};
+
+export type ActionSpec = {
+  command: string;
+  label: string;
+  permission: string;
+  statuses?: string[];
+  fields?: FieldSpec[];
+  destructive?: boolean;
+};
+
+export type ResourceSpec = {
+  path: string;
+  group: string;
+  title: string;
+  subtitle: string;
+  createLabel: string;
+  read: string;
+  write: string;
+  fields: FieldSpec[];
+  editFields?: FieldSpec[];
+  columns: ColumnSpec[];
+  detailRoute?: string;
+  actions?: ActionSpec[];
+  statuses?: Option[];
+  dateFilter?: boolean;
+  typeFilter?: Option[];
+  accountFilter?: boolean;
+  categoryFilter?: boolean;
+};

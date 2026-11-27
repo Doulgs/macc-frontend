@@ -1,0 +1,38 @@
+'use client';
+import { useState } from 'react';
+import { CalendarDays, ChevronDown } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Popover } from '@/components/ui/popover';
+import type { DateRangePickerProps } from './core/date-range-types';
+import { DateRangeContent } from './parts/date-range-content';
+import { formatCivilDate } from './utils/calendar';
+export function DateRangePicker({
+  label = 'Selecionar período',
+  className,
+  disabled,
+  ...props
+}: DateRangePickerProps) {
+  const [open, setOpen] = useState(false);
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <Popover.Trigger asChild>
+        <Button
+          type="button"
+          variant="outline"
+          className={className}
+          disabled={disabled}
+          aria-label={label}
+        >
+          <CalendarDays size={16} />
+          <span className="truncate">
+            {formatCivilDate(props.value.startDate)} — {formatCivilDate(props.value.endDate)}
+          </span>
+          <ChevronDown size={15} />
+        </Button>
+      </Popover.Trigger>
+      <Popover.Content align="start">
+        <DateRangeContent {...props} onClose={() => setOpen(false)} />
+      </Popover.Content>
+    </Popover>
+  );
+}

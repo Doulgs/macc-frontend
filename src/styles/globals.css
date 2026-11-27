@@ -1,0 +1,109 @@
+@import 'tailwindcss';
+@import './tokens.css';
+@import '@xyflow/react/dist/style.css' layer(components);
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme inline {
+  --color-sidebar-selected: var(--sidebar-selected);
+  --color-sidebar-selected-foreground: var(--sidebar-selected-foreground);
+  --color-button-background: var(--button-background);
+  --color-button-foreground: var(--button-foreground);
+  --color-button-hover: var(--button-hover);
+  --color-button-hover-foreground: var(--button-hover-foreground);
+  --color-modal-body: var(--modal-body);
+  --color-overlay: var(--overlay);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-surface-raised: var(--surface-raised);
+  --color-control-border: var(--control-border);
+  --color-primary-hover: var(--primary-hover);
+  --color-success: var(--success);
+  --color-success-surface: var(--success-surface);
+  --color-warning: var(--warning);
+  --color-warning-surface: var(--warning-surface);
+  --color-danger: var(--danger);
+  --color-danger-surface: var(--danger-surface);
+  --color-info: var(--info);
+  --color-info-surface: var(--info-surface);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-layered-shell: var(--layered-shell);
+  --color-layered-body: var(--layered-body);
+  --color-layered-shell-border: var(--layered-shell-border);
+  --color-layered-body-border: var(--layered-body-border);
+  --color-layered-header-foreground: var(--layered-header-foreground);
+  --color-layered-featured-shell: var(--layered-featured-shell);
+  --color-layered-featured-foreground: var(--layered-featured-foreground);
+  --color-chart-income: var(--chart-income);
+  --color-chart-expense: var(--chart-expense);
+  --color-chart-transfer: var(--chart-transfer);
+  --color-chart-adjustment: var(--chart-adjustment);
+  --color-chart-category-a: var(--chart-category-a);
+  --color-chart-category-b: var(--chart-category-b);
+  --shadow-card: var(--elevation-card);
+  --shadow-popover: var(--elevation-popover);
+  --shadow-dialog: var(--elevation-dialog);
+
+  --font-sans: 'Geist Variable', Arial, sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+  --color-sidebar: var(--sidebar);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+}
+
+@layer base {
+  body {
+    @apply m-0 min-w-[320px] bg-background font-sans text-sm leading-[1.5] text-foreground antialiased;
+  }
+  h1 {
+    @apply text-[2rem] leading-[1.2] font-semibold tracking-[-.035em];
+  }
+  h2 {
+    @apply text-base leading-6 font-semibold tracking-[-.015em];
+  }
+  h3 {
+    @apply text-sm leading-5 font-semibold;
+  }
+  strong {
+    @apply font-semibold;
+  }
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']) {
+    @apply cursor-pointer;
+  }
+  :where(button, a, input, select, textarea, [tabindex]):focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+  textarea {
+    @apply min-h-24 resize-y;
+  }
+  input:disabled,
+  select:disabled,
+  textarea:disabled {
+    @apply cursor-not-allowed opacity-60;
+  }
+}

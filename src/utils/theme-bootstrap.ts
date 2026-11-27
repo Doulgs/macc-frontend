@@ -1,0 +1,2 @@
+// Runs before first paint. Only html is allowed to differ during hydration.
+export const themeBootstrap = `(function(){try{var p=JSON.parse(localStorage.getItem('macc-interface')||'null');var t=p&&p.state&&p.state.theme;document.documentElement.dataset.theme=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}catch(e){document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}})()`;

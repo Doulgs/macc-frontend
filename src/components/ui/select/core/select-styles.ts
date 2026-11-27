@@ -1,0 +1,6 @@
+export const selectTriggerClass =
+  'input select-trigger flex min-h-11 w-full min-w-0 items-center justify-between gap-3 rounded-xl border border-control-border bg-card px-3.5 py-2.5 text-left text-sm text-foreground shadow-card outline-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-invalid:border-danger data-[state=open]:border-ring disabled:cursor-not-allowed disabled:opacity-60 group-data-[modal=true]/modal:min-h-12 group-data-[modal=true]/modal:rounded-2xl [&>span]:truncate [&>svg]:shrink-0 motion-reduce:transition-none';
+export const selectContentClass =
+  'select-content max-h-[var(--radix-select-content-available-height)] w-[var(--radix-select-trigger-width)] overflow-hidden rounded-2xl border border-border bg-popover p-1.5 text-popover-foreground shadow-popover origin-[var(--radix-select-content-transform-origin)]';
+export const selectItemClass =
+  'flex min-h-10 cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm outline-none data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground data-[state=checked]:bg-accent data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50';

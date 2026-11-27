@@ -1,0 +1,33 @@
+'use client';
+import { EmptyState } from '@/components/ui/feedback';
+import { type ApiRow } from '@/api';
+import { EntityTable } from './entity-table';
+import { type ColumnSpec } from '../types/resource-definitions.types';
+
+import { rows } from '../utils/rows';
+
+export function DetailTable({
+  title,
+  data,
+  columns,
+  actions,
+}: {
+  title: string;
+  data: unknown;
+  columns: ColumnSpec[];
+  actions?: (row: ApiRow) => React.ReactNode;
+}) {
+  const entries = rows(data);
+  return (
+    <section className="panel min-w-0 rounded-2xl bg-card p-5 text-foreground shadow-card">
+      <div className="panel-title mb-4 flex flex-wrap items-start justify-between gap-3 [&_h2]:text-base [&_h2]:font-semibold [&_p]:mt-1 [&_p]:text-xs [&_p]:text-muted-foreground">
+        <h2>{title}</h2>
+      </div>
+      {entries.length ? (
+        <EntityTable rows={entries} columns={columns} actions={actions} />
+      ) : (
+        <EmptyState title="Sem registros" />
+      )}
+    </section>
+  );
+}

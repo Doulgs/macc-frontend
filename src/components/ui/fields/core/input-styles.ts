@@ -1,0 +1,4 @@
+export const inputClassName =
+  'input min-h-11 w-full min-w-0 rounded-xl border border-control-border bg-card px-3.5 py-2.5 text-sm text-foreground shadow-card placeholder:text-muted-foreground transition-[border-color,box-shadow] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-invalid:border-danger disabled:cursor-not-allowed disabled:opacity-60 read-only:bg-surface-subtle motion-reduce:transition-none group-data-[modal=true]/modal:min-h-12 group-data-[modal=true]/modal:rounded-2xl';
+export const inputContainerClassName =
+  'flex min-h-11 min-w-0 items-center gap-3 rounded-xl border border-control-border bg-card px-3.5 py-2.5 shadow-card focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/20 data-[invalid=true]:border-danger data-[disabled=true]:opacity-60 group-data-[modal=true]/modal:min-h-12 group-data-[modal=true]/modal:rounded-2xl';

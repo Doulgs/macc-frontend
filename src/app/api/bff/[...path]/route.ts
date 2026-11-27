@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
-import type { Tokens } from "@/lib/api";
+import type { Tokens } from "@/api";
 
 export const dynamic = "force-dynamic";
 const accessCookie = "macc_access";
