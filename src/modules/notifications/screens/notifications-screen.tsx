@@ -39,7 +39,6 @@ export function NotificationsScreen() {
       <PageHeading
         eyebrow="Workspace"
         title="Notificações"
-        subtitle="Avisos e solicitações da empresa ativa."
       />
       {notices.isPending ? (
         <LoadingState />

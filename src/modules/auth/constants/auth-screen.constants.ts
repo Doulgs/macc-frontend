@@ -5,14 +5,14 @@ export const modes: Record<
   { title: string; subtitle: string; action: string; fields: FieldName[] }
 > = {
   login: {
-    title: 'Entrar na sua conta',
-    subtitle: 'Acesse finanças, orçamentos e vendas.',
+    title: 'Entrar',
+    subtitle: 'Gestão completa para sua empresa.',
     action: 'Entrar',
     fields: ['workspaceSlug', 'email', 'password'],
   },
   register: {
-    title: 'Crie sua conta',
-    subtitle: 'Comece com uma empresa. Adicione outros workspaces depois.',
+    title: 'Criar conta',
+    subtitle: 'Cadastre seus dados e o nome da sua empresa.',
     action: 'Criar conta',
     fields: ['fullName', 'companyName', 'email', 'password'],
   },

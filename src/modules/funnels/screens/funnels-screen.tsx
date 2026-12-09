@@ -27,7 +27,6 @@ export function FunnelsScreen() {
       <PageHeading
         eyebrow="Comercial"
         title="Funil"
-        subtitle="Organize etapas e visualize suas oportunidades."
         actions={
           editable && (
             <Button type="button" onClick={() => setEditing('new')}>

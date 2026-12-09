@@ -11,7 +11,6 @@ export function AppearanceScreen() {
       <PageHeading
         eyebrow="Configurações"
         title="Aparência"
-        subtitle="Escolha o tema que prefere usar neste navegador."
       />
       <div className="card-grid grid grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))] gap-4 theme-grid max-w-4xl">
         <button

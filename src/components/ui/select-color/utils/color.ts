@@ -3,7 +3,7 @@ export function normalizeHex(value: string) {
   return /^[0-9a-f]{6}$/i.test(clean) ? '#' + clean.toLowerCase() : undefined;
 }
 export function hexToRgb(hex: string): [number, number, number] {
-  const safe = normalizeHex(hex) || '#1283e2';
+  const safe = normalizeHex(hex) || '#00e5b0';
   return [
     parseInt(safe.slice(1, 3), 16),
     parseInt(safe.slice(3, 5), 16),

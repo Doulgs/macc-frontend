@@ -12,7 +12,7 @@ export function ColorContent({
   allowClear,
 }: SelectColorProps & { onClose: () => void }) {
   const [hsv, setHsv] = useState<[number, number, number]>(() =>
-    rgbToHsv(...hexToRgb(normalizeHex(value) || '#1283e2')),
+    rgbToHsv(...hexToRgb(normalizeHex(value) || '#00e5b0')),
   );
   const [hue, sat, val] = hsv;
   const draft = rgbToHex(...hsvToRgb(hue, sat, val));

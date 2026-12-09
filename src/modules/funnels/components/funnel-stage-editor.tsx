@@ -17,7 +17,7 @@ export function FunnelStageEditor({
   onClose: () => void;
 }) {
   const [name, setName] = useState(stage?.name || '');
-  const [color, setColor] = useState(stage?.color || '#60a5fa');
+  const [color, setColor] = useState(stage?.color || '#00d6a6');
   const [icon, setIcon] = useState(stage?.icon || 'tag');
   const [error, setError] = useState('');
   return (

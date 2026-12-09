@@ -35,7 +35,6 @@ export type ResourceSpec = {
   path: string;
   group: string;
   title: string;
-  subtitle: string;
   createLabel: string;
   read: string;
   write: string;

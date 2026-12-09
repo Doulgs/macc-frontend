@@ -36,7 +36,6 @@ export function CompaniesScreen({ startCreating = false }: { startCreating?: boo
       <PageHeading
         eyebrow="Configurações"
         title="Empresas"
-        subtitle="Gerencie os workspaces associados à sua conta."
         actions={
           manage && (
             <Button onClick={() => setEditing(null)}>

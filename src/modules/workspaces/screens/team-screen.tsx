@@ -63,7 +63,6 @@ export function TeamScreen() {
       <PageHeading
         eyebrow="Configurações"
         title="Equipe"
-        subtitle={'Pessoas e permissões de ' + (company.tradeName || company.legalName) + '.'}
         actions={
           can('users.invite') && (
             <Button onClick={() => setInvite(true)}>

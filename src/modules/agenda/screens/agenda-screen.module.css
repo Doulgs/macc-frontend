@@ -1,0 +1,12 @@
+.toolbar {
+  --primary: #0a6b5c;
+  --primary-hover: #08584b;
+  --primary-foreground: #fff;
+}
+
+:global([data-theme='light']) .toolbar {
+  --button-background: #d8f4e9;
+  --button-foreground: #0a6b5c;
+  --button-hover: #c3e9db;
+  --button-hover-foreground: #084f44;
+}

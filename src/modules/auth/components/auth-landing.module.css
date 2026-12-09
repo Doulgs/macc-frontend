@@ -1,0 +1,264 @@
+.layout {
+  --auth-muted: #b5d7cd;
+  --auth-field: color-mix(in srgb, var(--hourtech-depth) 78%, transparent);
+  --primary: var(--hourtech-neon);
+  --primary-hover: var(--hourtech-glow);
+  --primary-foreground: var(--hourtech-base);
+  --muted-foreground: var(--auth-muted);
+  --ring: var(--hourtech-glow);
+  --button-foreground: var(--hourtech-soft);
+  --button-hover-foreground: var(--hourtech-text);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  min-height: 100svh;
+  place-items: center;
+  padding: clamp(1.75rem, 6vh, 4rem) clamp(1rem, 5vw, 2rem);
+  background: var(--hourtech-base);
+  color: var(--hourtech-text);
+  color-scheme: dark;
+}
+
+.background {
+  z-index: -1;
+  object-fit: cover;
+  object-position: center;
+  pointer-events: none;
+}
+
+.logo {
+  display: flex;
+  justify-content: center;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 1.2rem;
+}
+
+.logo > img {
+  width: min(100%, 19.5rem);
+  height: auto;
+}
+
+@property --auth-glass-x {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 50%;
+}
+
+@property --auth-glass-y {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 50%;
+}
+
+.panel {
+  width: min(100%, 31.25rem);
+  position: relative;
+  isolation: isolate;
+  padding: clamp(1.5rem, 4vw, 2.8rem);
+  border: 1px solid color-mix(in srgb, var(--hourtech-soft) 24%, transparent);
+  border-radius: 2rem;
+  background: color-mix(in srgb, var(--hourtech-base) 78%, transparent);
+  backdrop-filter: blur(20px);
+  box-shadow: 0 14px 42px rgb(0 0 0 / 25%);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .panel::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+      ellipse 8rem 6rem at var(--auth-glass-x, 50%) var(--auth-glass-y, 50%),
+      color-mix(in srgb, var(--hourtech-brand) 19%, transparent),
+      color-mix(in srgb, var(--hourtech-emerald) 10%, transparent) 52%,
+      transparent 100%
+    );
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity 500ms ease,
+      --auth-glass-x 280ms ease-out,
+      --auth-glass-y 280ms ease-out;
+    content: '';
+  }
+
+  .panel:hover::before {
+    opacity: 1;
+    transition-duration: 160ms, 280ms, 280ms;
+  }
+
+  .panel::after {
+    position: absolute;
+    inset: -1px;
+    padding: 2px;
+    border-radius: inherit;
+    background: radial-gradient(
+      circle 4.75rem at var(--auth-glass-x, 50%) var(--auth-glass-y, 50%),
+      var(--hourtech-soft),
+      color-mix(in srgb, var(--hourtech-glow) 72%, transparent) 35%,
+      transparent 100%
+    );
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 180ms ease;
+    content: '';
+  }
+
+  .panel:hover::after {
+    opacity: 1;
+  }
+}
+
+.panel h1 {
+  text-align: center;
+  font-size: clamp(1.6rem, 3vw, 2rem);
+  font-weight: 680;
+}
+
+.panel :global(.auth-subtitle) {
+  margin-top: 0.5rem;
+  text-align: center;
+  font-size: clamp(0.94rem, 2vw, 1.09rem);
+}
+
+.panel form {
+  gap: 0.8rem;
+  margin-top: 1.55rem;
+}
+
+.panel :global(.field) {
+  gap: 0.25rem;
+}
+
+.panel :global(.field) label {
+  color: var(--hourtech-text);
+  font-size: 0.82rem;
+}
+
+.panel h1:global(.sr-only) ~ form :global(.field) label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.panel :global(.auth-input-wrap) {
+  position: relative;
+}
+
+.panel :global(.auth-input-icon) {
+  position: absolute;
+  top: 50%;
+  left: 1rem;
+  translate: 0 -50%;
+  color: var(--hourtech-active);
+  pointer-events: none;
+}
+
+.panel input:not([type='checkbox']) {
+  min-height: 3.25rem;
+  padding-inline: 2.85rem 1rem;
+  border: 1px solid #4d8174;
+  border-radius: 0.85rem;
+  background: var(--auth-field);
+  color: var(--hourtech-text);
+  font-size: 1rem;
+  box-shadow: none;
+}
+
+.panel input::placeholder {
+  color: var(--auth-muted);
+}
+
+.panel input:not([type='checkbox']):focus {
+  border-color: var(--ring);
+  outline: none;
+  box-shadow: inset 0 0 0 1px var(--ring);
+}
+
+.panel input[aria-invalid='true'] {
+  border-color: #ff9eb5;
+}
+
+.panel input[aria-invalid='true']:focus {
+  border-color: #ff9eb5;
+  box-shadow: inset 0 0 0 1px #ff9eb5;
+}
+
+.panel :global(.password-wrap) input {
+  padding-inline-end: 3.35rem;
+}
+
+.panel :global(.password-wrap) button {
+  top: 50%;
+  right: 0.35rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  translate: 0 -50%;
+  --button-background: transparent;
+  --button-hover: var(--hourtech-surface);
+}
+
+.panel :global(.auth-recover) {
+  color: var(--auth-muted);
+  font-size: 0.86rem;
+  text-decoration: none;
+}
+
+.panel form > button {
+  min-height: 3.3rem;
+  border-radius: 0.85rem;
+  background: linear-gradient(
+    105deg,
+    var(--hourtech-glow),
+    var(--hourtech-neon) 55%,
+    var(--hourtech-active)
+  );
+  font-size: 1.1rem;
+  font-weight: 680;
+}
+
+.panel form > button:not(:disabled):hover {
+  filter: brightness(1.08);
+}
+
+.panel :global(.auth-links) {
+  margin-top: 0.7rem;
+  text-align: center;
+  color: var(--auth-muted);
+}
+
+.panel :global(.auth-links) a {
+  color: var(--hourtech-glow);
+}
+
+.panel a:hover {
+  text-decoration: underline;
+}
+
+.layout :is(a, button, input[type='checkbox']):focus-visible {
+  outline: 2px solid var(--hourtech-glow);
+  outline-offset: 3px;
+}
+
+.panel :global(.field-error) {
+  color: #ffc0d0;
+}
+
+.panel [role='alert'],
+.panel [role='status'] {
+  background: var(--hourtech-depth);
+  color: var(--hourtech-text);
+}
+
+.panel [role='alert'] {
+  color: #ffc0d0;
+}

@@ -136,7 +136,6 @@ export function ReportsScreen({ query }: { query: Record<string, unknown> }) {
       <PageHeading
         eyebrow="Inteligência"
         title="Relatórios"
-        subtitle="Consulte dados do workspace e exporte os resultados filtrados."
         actions={
           allowed && (
             <>

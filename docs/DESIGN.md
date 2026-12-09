@@ -4,6 +4,17 @@
 >
 > **Versão:** 1.2 · Especificação de interface para implementação · Web SaaS · Light + Dark
 
+## Identidade esmeralda HourTech V2
+
+A paleta V2 substitui os valores cromáticos Precision Blue de referência deste documento. O código em
+[`src/styles/tokens.css`](../src/styles/tokens.css) define os valores atuais dos dois temas. A interface escura usa
+as superfícies da paleta original. O tema claro usa superfícies claras com tom esmeralda e ações em verde
+escuro para manter o contraste. Sucesso, alertas, erros e séries de gráficos continuam diferenciáveis.
+
+O login e o cadastro usam o fundo V2 em tela cheia e o formulário em um card de vidro centralizado.
+A borda tem luz localizada junto ao cursor e o interior recebe um brilho difuso. Em telas de toque e
+com movimento reduzido, o card usa vidro estático.
+
 ## 1. Propósito e escopo
 
 Este documento é a fonte de verdade visual para o SaaS de gestão da HourTech. Deve orientar a evolução de todas as páginas autenticadas, incluindo dashboard, financeiro, comercial, inteligência, automações, administração e componentes compartilhados. O objetivo é obter uma interface premium, consistente, densa quando necessário, acessível e previsível para operações diárias de gestão.

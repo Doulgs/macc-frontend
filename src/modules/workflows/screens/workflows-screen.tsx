@@ -34,7 +34,6 @@ export function WorkflowsScreen() {
       <PageHeading
         eyebrow="Inteligência"
         title="Automações"
-        subtitle="Configure avisos de vencimento e encaminhe solicitações para aprovação."
         actions={
           workspace.can('workflows.write') && (
             <Button onClick={() => setSelection({ company: workspace.company.id, id: 'new' })}>

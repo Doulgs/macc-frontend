@@ -207,7 +207,6 @@ export function ResourceScreen({
       <PageHeading
         eyebrow={spec.group}
         title={spec.title}
-        subtitle={spec.subtitle}
         actions={
           <>
             {resource === 'accounts' && can('transfers.create') && (

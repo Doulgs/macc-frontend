@@ -19,7 +19,7 @@ export function BrandForm({
   onSaved: (id: string) => Promise<void>;
 }) {
   const [busy, setBusy] = useState(false);
-  const [color, setColor] = useState(brand?.primaryColor ?? '#1283E2');
+  const [color, setColor] = useState(brand?.primaryColor ?? '#00E5B0');
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = Object.fromEntries(new FormData(event.currentTarget));

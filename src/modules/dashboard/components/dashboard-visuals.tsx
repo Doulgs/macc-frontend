@@ -11,7 +11,7 @@ const colors = [
   'var(--chart-3)',
   'var(--chart-4)',
   'var(--chart-5)',
-  'var(--mirach-silver)',
+  'var(--hourtech-soft)',
 ];
 
 export function MetricSparkline({ values }: { values: number[] }) {

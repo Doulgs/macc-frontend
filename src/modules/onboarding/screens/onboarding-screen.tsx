@@ -47,7 +47,6 @@ export function OnboardingScreen() {
       <PageHeading
         eyebrow="Primeiro acesso"
         title="Prepare seu workspace"
-        subtitle="Confira os dados da empresa e deixe o financeiro pronto para receber seus primeiros lançamentos."
         actions={
           <Button asChild>
             <Link href="/dashboard">

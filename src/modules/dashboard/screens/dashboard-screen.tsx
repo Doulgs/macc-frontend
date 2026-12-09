@@ -16,7 +16,7 @@ import { ChartCard, MetricCard } from '@/components/ui/layered-card';
 import { Button } from '@/components/ui/button';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/feedback';
 import { normalizePage, type ApiPage, type ApiRow } from '@/api';
-import { dateLabel, money } from '@/utils';
+import { money } from '@/utils';
 import { useScopedQuery, useWorkspace } from '@/contexts/workspace';
 import { EntityTable } from '@/modules/records';
 import { resources } from '@/modules/records';
@@ -121,15 +121,6 @@ export function DashboardScreen({
       <PageHeading
         eyebrow={cashflow ? 'Financeiro' : 'Visão geral'}
         title={cashflow ? 'Fluxo de caixa' : `Olá, ${session.user.fullName.trim().split(/\s+/)[0]}`}
-        subtitle={
-          cashflow
-            ? 'Compare o que já entrou ou saiu com os próximos vencimentos.'
-            : (company.tradeName || company.legalName) +
-              ' · ' +
-              dateLabel(period.startDate) +
-              ' a ' +
-              dateLabel(period.endDate)
-        }
         actions={
           <>
             {allowed && (

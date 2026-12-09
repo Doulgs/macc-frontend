@@ -87,7 +87,6 @@ export function ResourceDetailScreen({ resource, id }: { resource: string; id: s
       <PageHeading
         eyebrow={spec.group}
         title={rowName(row)}
-        subtitle={row.status ? (labels[String(row.status)] ?? String(row.status)) : undefined}
         actions={<RecordActions spec={spec} row={row} open={setEditor} isDetail />}
       />
       <div className="list-stack grid gap-4">

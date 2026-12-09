@@ -1,8 +1,8 @@
 'use client';
 import { cn } from '@/utils';
-import { Check } from 'lucide-react';
+import { Check, ChevronDown } from 'lucide-react';
 import Link from 'next/link';
-import { DropdownMenu } from 'radix-ui';
+import { Collapsible, DropdownMenu } from 'radix-ui';
 import { useId } from 'react';
 import { visibleNavigation } from '../utils/visible-navigation';
 import { type NavItem } from '../types/workspace-shell.types';
@@ -43,6 +43,24 @@ export function NavigationModule({
         <LinkIcon size={21} strokeWidth={1.8} aria-hidden="true" />
         <span>{label}</span>
       </Link>
+    );
+  }
+
+  if (group.standalone) {
+    if (compact) {
+      return <div className="grid gap-1">{group.links.map(renderLink)}</div>;
+    }
+
+    return (
+      <section className="nav-module grid min-w-0 gap-2" aria-labelledby={moduleId}>
+        <h2
+          id={moduleId}
+          className="flex min-h-8 items-center gap-3 px-3 text-[11px] leading-5 font-bold tracking-[0.09em] text-sidebar-muted uppercase after:h-px after:min-w-4 after:flex-1 after:bg-sidebar-muted/25"
+        >
+          {group.label}
+        </h2>
+        <div className="nav-module-links grid gap-1">{group.links.map(renderLink)}</div>
+      </section>
     );
   }
 
@@ -92,16 +110,29 @@ export function NavigationModule({
     );
 
   return (
-    <section className="nav-module grid min-w-0 gap-2" aria-labelledby={moduleId}>
-      <h2
-        id={moduleId}
-        className="flex items-center gap-3 px-3 text-[11px] leading-5 font-bold tracking-[0.09em] text-sidebar-muted uppercase after:h-px after:min-w-4 after:flex-1 after:bg-sidebar-muted/25"
-      >
-        {group.label}
-      </h2>
-      <div className="nav-module-links grid gap-1">
-        {group.links.map((link) => renderLink(link))}
-      </div>
-    </section>
+    <Collapsible.Root
+      asChild
+      defaultOpen
+      className="nav-module grid min-w-0 data-[state=open]:gap-2"
+    >
+      <section aria-labelledby={moduleId}>
+        <h2 id={moduleId}>
+          <Collapsible.Trigger className="group/module-trigger flex min-h-8 w-full items-center gap-3 rounded-lg px-3 text-left text-[11px] leading-5 font-bold tracking-[0.09em] text-sidebar-muted uppercase hover:bg-sidebar-foreground/10 hover:text-sidebar-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sidebar-ring">
+            <span>{group.label}</span>
+            <span className="h-px min-w-4 flex-1 bg-sidebar-muted/25" aria-hidden="true" />
+            <ChevronDown
+              size={15}
+              className="shrink-0 -rotate-90 group-data-[state=open]/module-trigger:rotate-0"
+              aria-hidden="true"
+            />
+          </Collapsible.Trigger>
+        </h2>
+        <Collapsible.Content>
+          <div className="nav-module-links grid gap-1">
+            {group.links.map((link) => renderLink(link))}
+          </div>
+        </Collapsible.Content>
+      </section>
+    </Collapsible.Root>
   );
 }

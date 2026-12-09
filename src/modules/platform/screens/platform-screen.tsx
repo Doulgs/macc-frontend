@@ -87,7 +87,6 @@ export function PlatformScreen() {
         <PageHeading
           eyebrow="Operação HourTech"
           title="Console da plataforma"
-          subtitle="Gerencie marcas, domínios e recursos das contas."
         />
         {session.isPending ? (
           <LoadingState rows={3} />

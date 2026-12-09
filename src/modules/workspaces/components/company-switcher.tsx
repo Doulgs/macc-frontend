@@ -1,30 +1,40 @@
 'use client';
 import { type Company } from '@/api';
 import { useWorkspace } from '@/contexts/workspace';
+import { cn } from '@/utils';
 import { Building2, Check, ChevronsUpDown, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { DropdownMenu } from 'radix-ui';
 
-export function CompanySwitcher({ company, compact }: { company: Company; compact?: boolean }) {
+export function CompanySwitcher({ company, compact }: { company: Company; compact: boolean }) {
   const { session, can, selectCompany } = useWorkspace();
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger asChild>
         <button
           type="button"
-          className="company-trigger group-[.is-collapsed]/shell:justify-center group-[.is-collapsed]/shell:px-0 [&>svg]:ml-auto [&>svg]:shrink-0 flex min-h-14 w-full items-center gap-2 rounded-xl bg-sidebar-accent px-2.5 py-2 text-left text-sidebar-foreground"
-          aria-label="Trocar workspace"
+          className={cn(
+            'company-trigger flex min-h-12 w-full min-w-0 shrink-0 items-center gap-2 rounded-xl bg-sidebar-accent text-left text-sidebar-foreground transition-colors hover:bg-sidebar-border data-[state=open]:bg-sidebar-border',
+            compact ? 'justify-center' : 'px-2.5 py-2',
+          )}
+          aria-label={'Trocar workspace: ' + (company.tradeName || company.legalName)}
         >
-          <span className="company-icon grid size-8 shrink-0 place-items-center rounded-lg bg-sidebar-border text-sidebar-foreground">
-            <Building2 size={18} />
+          <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-sidebar-border text-sidebar-foreground">
+            <Building2 size={18} aria-hidden="true" />
           </span>
           {!compact && (
             <>
-              <span className="company-name grid min-w-0 gap-0.5 [&_strong]:text-xs [&_small]:text-[11px] [&_small]:text-sidebar-muted">
-                <small>Workspace ativo</small>
-                <strong>{company.tradeName || company.legalName}</strong>
+              <span className="grid min-w-0 flex-1">
+                <span className="text-xs leading-4 text-sidebar-muted">Workspace ativo</span>
+                <strong className="truncate text-sm leading-5">
+                  {company.tradeName || company.legalName}
+                </strong>
               </span>
-              <ChevronsUpDown size={15} />
+              <ChevronsUpDown
+                size={15}
+                className="shrink-0 text-sidebar-muted"
+                aria-hidden="true"
+              />
             </>
           )}
         </button>

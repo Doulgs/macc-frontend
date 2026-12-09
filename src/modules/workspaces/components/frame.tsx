@@ -17,7 +17,6 @@ import { compactViewport } from '../constants/workspace-shell.constants';
 import { visibleNavigation } from '../utils/visible-navigation';
 import { CompanySwitcher } from './company-switcher';
 import { NavigationModule } from './navigation-module';
-import { HeaderBalance } from './header-balance';
 import { AccountMenu } from './account-menu';
 
 export function Frame({
@@ -78,33 +77,71 @@ export function Frame({
     .map((name) => name[0])
     .join('')
     .toUpperCase();
+  const sidebarToggle = useRef<HTMLButtonElement>(null);
+  const restoreToggleFocus = useRef(false);
+
+  useEffect(() => {
+    if (!restoreToggleFocus.current) return;
+    restoreToggleFocus.current = false;
+    sidebarToggle.current?.focus();
+  }, [collapsed]);
+
+  function toggleSidebar() {
+    restoreToggleFocus.current = true;
+    toggleCollapsed(collapsed);
+  }
+
   function sidebarContent(compact: boolean, isMobile: boolean) {
     return (
       <>
         <div
           className={cn(
             'sidebar-brand flex min-h-10 items-center justify-between gap-2 px-1',
-            compact && 'flex-col px-0',
+            compact && 'justify-center px-0',
           )}
         >
-          <Link href="/dashboard" aria-label={branding.name} onClick={() => setMobile(false)}>
-            <BrandMark branding={branding} compact={compact} />
-          </Link>
-          {!isMobile && (
+          {compact ? (
+            <button
+              type="button"
+              className="group/expand relative grid size-10 place-items-center rounded-lg text-sidebar-foreground hover:bg-sidebar-accent focus-visible:bg-sidebar-accent"
+              aria-label="Expandir menu"
+              title="Expandir menu"
+              aria-expanded={false}
+              aria-controls="desktop-sidebar"
+              ref={sidebarToggle}
+              onClick={toggleSidebar}
+            >
+              <div className="group-hover/expand:invisible group-focus-visible/expand:invisible [&_.brand-mark]:size-8 [&_.brand-mark]:p-1">
+                <BrandMark branding={branding} compact />
+              </div>
+              <PanelLeftOpen
+                size={20}
+                aria-hidden="true"
+                className="invisible absolute group-hover/expand:visible group-focus-visible/expand:visible"
+              />
+            </button>
+          ) : (
+            <Link
+              href="/dashboard"
+              aria-label={branding.name}
+              className="min-w-0 [&_.brand-mark]:size-8 [&_.brand-mark]:overflow-visible [&_.brand-mark]:p-1 [&_.brand-lockup_strong]:text-xl"
+              onClick={() => setMobile(false)}
+            >
+              <BrandMark branding={branding} showSubtitle={false} />
+            </Link>
+          )}
+          {!isMobile && !compact && (
             <button
               type="button"
               className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-transparent text-sidebar-muted transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground motion-reduce:transition-none"
-              aria-label={compact ? 'Expandir menu' : 'Recolher menu'}
-              title={compact ? 'Expandir menu' : 'Recolher menu'}
-              aria-expanded={!compact}
+              aria-label="Recolher menu"
+              title="Recolher menu"
+              aria-expanded
               aria-controls="desktop-sidebar"
-              onClick={() => toggleCollapsed(compact)}
+              ref={sidebarToggle}
+              onClick={toggleSidebar}
             >
-              {compact ? (
-                <PanelLeftOpen size={16} strokeWidth={1.5} />
-              ) : (
-                <PanelLeftClose size={16} strokeWidth={1.5} />
-              )}
+              <PanelLeftClose size={16} strokeWidth={1.5} aria-hidden="true" />
             </button>
           )}
           {isMobile && (
@@ -166,7 +203,7 @@ export function Frame({
         </Sheet.Portal>
         <div className="app-main flex min-h-0 min-w-0 flex-col">
           <header className="app-header sticky top-0 z-20 flex min-h-[var(--header-height)] shrink-0 items-center justify-between gap-3 bg-sidebar px-4 py-3 text-sidebar-foreground [--ring:var(--sidebar-ring)] sm:px-5 lg:pr-6 lg:pl-0">
-            <div className="header-left flex min-w-0 flex-1 items-center gap-2">
+            <div className="header-left flex min-w-0 flex-1 items-center gap-2 dark:lg:ml-6">
               <Sheet.Trigger asChild>
                 <Button
                   variant="ghost"
@@ -195,7 +232,6 @@ export function Frame({
               </Button>
             </div>
             <div className="header-right flex shrink-0 items-center gap-2 sm:gap-3">
-              <HeaderBalance />
               <Link
                 href="/notificacoes"
                 aria-label="Notificações"
