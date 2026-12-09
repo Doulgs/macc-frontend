@@ -3,9 +3,9 @@ import { NextRequest, NextResponse } from "next/server";
 import type { Tokens } from "@/api";
 
 export const dynamic = "force-dynamic";
-const accessCookie = "macc_access";
-const refreshCookie = "macc_refresh";
-const workspaceCookie = "macc_workspace";
+const accessCookie = "almach_access";
+const refreshCookie = "almach_refresh";
+const workspaceCookie = "almach_workspace";
 const publicPosts = new Set([
   "auth/login", "auth/register", "auth/forgot-password", "auth/reset-password",
   "auth/verify-email", "auth/resend-verification", "invitations/accept",
@@ -114,10 +114,10 @@ async function proxy(request: NextRequest, { params }: RouteContext) {
 
   const headers = new Headers({ Accept: request.headers.get("accept") ?? "application/json", "X-Correlation-Id": correlationId });
   headers.set("X-Forwarded-Host", publicUrl.host);
-  if (process.env.BACKEND_BFF_SECRET) headers.set("X-MACC-BFF-Secret", process.env.BACKEND_BFF_SECRET);
+  if (process.env.BACKEND_BFF_SECRET) headers.set("X-Almach-BFF-Secret", process.env.BACKEND_BFF_SECRET);
   const scopedHeaders = new Headers(headers);
-  const platformGrant = request.headers.get("x-macc-platform-grant");
-  if (path[0] === "platform" && platformGrant && /^[A-Za-z0-9_-]{43}$/.test(platformGrant)) scopedHeaders.set("X-MACC-Platform-Grant", platformGrant);
+  const platformGrant = request.headers.get("x-almach-platform-grant");
+  if (path[0] === "platform" && platformGrant && /^[A-Za-z0-9_-]{43}$/.test(platformGrant)) scopedHeaders.set("X-Almach-Platform-Grant", platformGrant);
   const companyId = request.headers.get("x-company-id");
   const idempotency = request.headers.get("idempotency-key");
   if (companyId && /^[0-9a-f-]{36}$/i.test(companyId)) scopedHeaders.set("X-Company-Id", companyId);

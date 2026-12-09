@@ -1,3 +1,3 @@
 export function grantConfig(grant: string, signal?: AbortSignal) {
-  return { headers: { 'X-MACC-Platform-Grant': grant }, signal };
+  return { headers: { 'X-Almach-Platform-Grant': grant }, signal };
 }

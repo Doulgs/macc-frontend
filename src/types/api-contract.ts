@@ -1435,7 +1435,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                "X-MACC-Platform-Grant"?: string;
+                "X-Almach-Platform-Grant"?: string;
             };
             path: {
                 id: string;
@@ -2045,7 +2045,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                "X-MACC-Platform-Grant"?: string;
+                "X-Almach-Platform-Grant"?: string;
             };
             path?: never;
             cookie?: never;
@@ -2067,7 +2067,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                "X-MACC-Platform-Grant"?: string;
+                "X-Almach-Platform-Grant"?: string;
             };
             path?: never;
             cookie?: never;
@@ -2093,7 +2093,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                "X-MACC-Platform-Grant"?: string;
+                "X-Almach-Platform-Grant"?: string;
             };
             path: {
                 id: string;
@@ -2117,7 +2117,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                "X-MACC-Platform-Grant"?: string;
+                "X-Almach-Platform-Grant"?: string;
             };
             path: {
                 id: string;
@@ -2145,7 +2145,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                "X-MACC-Platform-Grant"?: string;
+                "X-Almach-Platform-Grant"?: string;
             };
             path: {
                 id: string;
@@ -3277,7 +3277,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                "X-MACC-Platform-Grant"?: string;
+                "X-Almach-Platform-Grant"?: string;
             };
             path: {
                 id: string;
@@ -3305,7 +3305,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                "X-MACC-Platform-Grant"?: string;
+                "X-Almach-Platform-Grant"?: string;
             };
             path: {
                 id: string;
@@ -3792,7 +3792,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                "X-MACC-Platform-Grant"?: string;
+                "X-Almach-Platform-Grant"?: string;
             };
             path?: never;
             cookie?: never;
@@ -3814,7 +3814,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                "X-MACC-Platform-Grant"?: string;
+                "X-Almach-Platform-Grant"?: string;
             };
             path: {
                 id: string;

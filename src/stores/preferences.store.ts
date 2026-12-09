@@ -29,6 +29,6 @@ export const usePreferences = create<Preferences>()(
           companies: { ...state.companies, [accountId]: companyId },
         })),
     }),
-    { name: 'macc-interface', skipHydration: true },
+    { name: 'mirach-interface', skipHydration: true },
   ),
 );

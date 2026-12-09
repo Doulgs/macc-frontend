@@ -66,7 +66,7 @@ test('platform services preserve grants and cancellation without exposing global
   try {
     const controller = new AbortController();
     const config = {
-      headers: { 'X-MACC-Platform-Grant': 'test-grant' },
+      headers: { 'X-Almach-Platform-Grant': 'test-grant' },
       signal: controller.signal,
     };
     await getPlatformResource('accounts', config);
@@ -81,8 +81,8 @@ test('platform services preserve grants and cancellation without exposing global
       ],
     );
     assert.equal(captured[0].signal, controller.signal);
-    assert.equal(captured[0].headers.get('X-MACC-Platform-Grant'), 'test-grant');
-    assert.equal(api.defaults.headers.common['X-MACC-Platform-Grant'], undefined);
+    assert.equal(captured[0].headers.get('X-Almach-Platform-Grant'), 'test-grant');
+    assert.equal(api.defaults.headers.common['X-Almach-Platform-Grant'], undefined);
   } finally {
     api.defaults.adapter = original;
   }

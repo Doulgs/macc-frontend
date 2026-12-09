@@ -93,7 +93,7 @@ export function PlatformScreen() {
           <LoadingState rows={3} />
         ) : session.isError && errorStatus(session.error) !== 401 ? (
           <ErrorState error={session.error} retry={() => void session.refetch()} />
-        ) : session.data?.account.slug !== 'macc-platform' ? (
+        ) : session.data?.account.slug !== 'almach-platform' ? (
           <EmptyState
             title="Acesso da plataforma"
             detail="Entre com a conta técnica para continuar."

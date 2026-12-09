@@ -76,7 +76,7 @@ export function Domains({ brand, grant }: { brand: Brand; grant: string }) {
                     {!domain.verifiedAt && (
                       <>
                         <p>
-                          Crie o registro TXT <code>_macc.{domain.hostname}</code> com o valor
+                          Crie o registro TXT <code>_almach.{domain.hostname}</code> com o valor
                           abaixo.
                         </p>
                         <code>{domain.challenge}</code>

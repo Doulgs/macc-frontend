@@ -94,7 +94,7 @@ export function AuthScreen({
         await cache.cancelQueries();
         cache.clear();
         const target =
-          data.workspaceSlug === 'macc-platform'
+          data.workspaceSlug === 'almach-platform'
             ? '/plataforma'
             : mode === 'register'
               ? '/configuracao-inicial'

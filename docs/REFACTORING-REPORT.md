@@ -1,6 +1,6 @@
-# Relatório da refatoração do frontend MACC
+# Relatório da refatoração do Mirach
 
-Data: 27/11/2026. Escopo: `macc-frontend`. Registro operacional: [plano](memory/REFACTORING-PLAN.md).
+Data: 27/11/2026. Escopo: `Mirach`. Registro operacional: [plano](memory/REFACTORING-PLAN.md).
 
 ## Resumo executivo
 
@@ -66,7 +66,7 @@ As fachadas interdomínio são explícitas. Não há ciclos de imports, incluind
 | `select-icon`       | Compound interno | Busca e confirmação sobre catálogo explícito de ícones Lucide; `IconPreview` reutilizável                                      |
 | `_shared`           | Infraestrutura   | Helpers e configurações compartilhados, sem regras de domínio nem provider singleton                                           |
 
-A referência Dover foi analisada nos quatro diretórios indicados. A implementação adapta composição e interação ao MACC: não copia dependências ausentes, tipos inseguros ou identificadores globais de animação. O estado dos pickers é local a cada instância.
+A referência Dover foi analisada nos quatro diretórios indicados. A implementação adapta composição e interação ao Mirach: não copia dependências ausentes, tipos inseguros ou identificadores globais de animação. O estado dos pickers é local a cada instância.
 
 As listagens de cadastros usam a busca, filtros, tabela, ações e paginação compartilhadas. Equipe, relatórios, empresas, notificações, plataforma e tabelas auxiliares consomem a família conforme sua semântica. Legendas de gráficos e navegação mantêm componentes próprios. Não foram inventados criadores, avatares ou datas para reproduzir a referência.
 
@@ -145,7 +145,7 @@ No navegador foram verificados dashboard, dez destinos de navegação dos módul
 
 Listas foram inspecionadas em dark/light no desktop e em viewport de 390 px. O mobile manteve a largura do documento em 390 px e a tabela rolou no próprio corpo. Modal light e funil dark foram capturados em mobile; o funil também em desktop. Os campos obrigatórios impediram salvar o formulário vazio. Esses checks não constituem um teste automatizado de CRUD persistente.
 
-Evidências locais: `docs/memory/evidence/`. Logs da revisão e baseline: `docs/memory/*baseline*.log`, `docs/memory/macc-final-isolated.log`. Os arquivos de acompanhamento são locais e já estão ignorados pelo repositório.
+Evidências locais: `docs/memory/evidence/`. Logs da revisão e baseline: `docs/memory/*baseline*.log` e o log de validação isolada. Os arquivos de acompanhamento são locais e já estão ignorados pelo repositório.
 
 ## Revisão do contrato visual enviado
 
