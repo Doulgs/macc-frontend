@@ -1,12 +1,12 @@
 'use client';
-import { IconPreview } from '@/components/ui/select-icon';
-import { useState } from 'react';
-import { MoreHorizontal, Plus, GripVertical } from 'lucide-react';
-import { DropdownMenu } from 'radix-ui';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/fields';
 import { Select } from '@/components/ui/select';
-import type { FunnelStage, FunnelOpportunity } from '../types/funnel.types';
+import { IconPreview } from '@/components/ui/select-icon';
+import { GripVertical, MoreHorizontal, Plus } from 'lucide-react';
+import { DropdownMenu } from 'radix-ui';
+import { useState } from 'react';
+import type { FunnelOpportunity, FunnelStage } from '../types/funnel.types';
 export function FunnelColumn({
   stage,
   stages,
@@ -42,7 +42,7 @@ export function FunnelColumn({
       onDrop={(event) => {
         event.preventDefault();
         setDragOver(false);
-        const id = event.dataTransfer.getData('application/x-macc-funnel-opportunity');
+        const id = event.dataTransfer.getData('application/x-hourtech-funnel-opportunity');
         if (editable && id) onMove(id, stage.id);
       }}
     >
@@ -89,7 +89,7 @@ export function FunnelColumn({
             key={item.id}
             draggable={editable}
             onDragStart={(event) =>
-              event.dataTransfer.setData('application/x-macc-funnel-opportunity', item.id)
+              event.dataTransfer.setData('application/x-hourtech-funnel-opportunity', item.id)
             }
             className="rounded-xl bg-surface-subtle p-3"
           >

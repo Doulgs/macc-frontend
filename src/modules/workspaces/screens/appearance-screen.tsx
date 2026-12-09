@@ -22,7 +22,7 @@ export function AppearanceScreen() {
           <Sun size={23} />
           <span>
             <strong>Tema claro</strong>
-            <small>Superfícies claras com identidade MACC.</small>
+            <small>Superfícies claras com identidade HourTech.</small>
           </span>
           {theme === 'light' && <Check size={18} />}
         </button>

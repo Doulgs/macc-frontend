@@ -5,7 +5,7 @@ import type { Metadata } from 'next';
 import '../styles/globals.css';
 
 export const metadata: Metadata = {
-  title: { default: 'MACC Gestão', template: '%s | MACC Gestão' },
+  title: { default: 'HourTech', template: '%s | HourTech' },
   description: 'Finanças, orçamentos e vendas no mesmo workspace.',
   icons: { icon: '/brand/icon.webp' },
   robots: { index: false, follow: false },

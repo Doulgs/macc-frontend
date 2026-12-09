@@ -1,12 +1,12 @@
 :root {
-  --macc-black: #000611;
-  --macc-navy: #001026;
-  --macc-steel: #041d41;
-  --macc-deep-blue: #043f8a;
-  --macc-electric: #1283e2;
-  --macc-cyan: #76cef9;
-  --macc-ice: #d7e6f4;
-  --macc-silver: #a4bada;
+  --mirach-black: #000611;
+  --mirach-navy: #001026;
+  --mirach-steel: #041d41;
+  --mirach-deep-blue: #043f8a;
+  --mirach-electric: #1283e2;
+  --mirach-cyan: #76cef9;
+  --mirach-ice: #d7e6f4;
+  --mirach-silver: #a4bada;
   color-scheme: light;
   --background: #f1f5f9;
   --foreground: #101d31;

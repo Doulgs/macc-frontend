@@ -65,8 +65,8 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
       router.replace('/login');
     }
     if (expired) onExpired();
-    window.addEventListener('macc-session-expired', onExpired);
-    return () => window.removeEventListener('macc-session-expired', onExpired);
+    window.addEventListener('mirach-session-expired', onExpired);
+    return () => window.removeEventListener('mirach-session-expired', onExpired);
   }, [bootstrap.error, scoped.error, queryClient, router]);
 
   async function selectCompany(id: string) {

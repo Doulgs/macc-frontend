@@ -117,7 +117,7 @@ export function ReportsScreen({ query }: { query: Record<string, unknown> }) {
       const url = URL.createObjectURL(response.data);
       const link = document.createElement('a');
       link.href = url;
-      link.download = 'macc-' + report + '-' + period.startDate + '.csv';
+      link.download = 'hourtech-' + report + '-' + period.startDate + '.csv';
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       toast.success('CSV exportado.');

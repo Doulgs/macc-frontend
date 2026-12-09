@@ -17,7 +17,7 @@ api.interceptors.response.use(
     ) {
       const path = error.config?.url ?? '';
       if (!/^\/(?:auth\/(?!me)|invitations\/accept|public\/)/.test(path)) {
-        window.dispatchEvent(new Event('macc-session-expired'));
+        window.dispatchEvent(new Event('hourtech-session-expired'));
       }
     }
     return Promise.reject(error);

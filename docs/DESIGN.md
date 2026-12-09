@@ -1,4 +1,4 @@
-# MACC — Design System
+# HourTech — Design System
 
 > **Direção visual:** Precision Blue — a precisão de um produto financeiro combinada com o minimalismo tecnológico da Synapse e a arquitetura de cards em duas camadas da terceira referência (Efferd LLC).
 >
@@ -6,13 +6,13 @@
 
 ## 1. Propósito e escopo
 
-Este documento é a fonte de verdade visual para o SaaS de gestão da MACC. Deve orientar a evolução de todas as páginas autenticadas, incluindo dashboard, financeiro, comercial, inteligência, automações, administração e componentes compartilhados. O objetivo é obter uma interface premium, consistente, densa quando necessário, acessível e previsível para operações diárias de gestão.
+Este documento é a fonte de verdade visual para o SaaS de gestão da HourTech. Deve orientar a evolução de todas as páginas autenticadas, incluindo dashboard, financeiro, comercial, inteligência, automações, administração e componentes compartilhados. O objetivo é obter uma interface premium, consistente, densa quando necessário, acessível e previsível para operações diárias de gestão.
 
 O redesign é **visual e de experiência**, não uma reestruturação de regras de negócio. Preservar navegação, permissões, workflows, entidades, filtros, estados, contratos de API, dados reais, identidade e logotipo existentes. Não substituir gráficos funcionais por elementos decorativos, nem introduzir funcionalidades fictícias.
 
 ### 1.1. Referências visuais e decisões
 
-| Elemento | Imagem 1 — Synapse (referência) | Imagem 2 — MACC (atual) | Direção adotada |
+| Elemento | Imagem 1 — Synapse (referência) | Imagem 2 — HourTech (atual) | Direção adotada |
 |---|---|---|---|
 | Identidade | Preto quase absoluto, brilho azul sutil | Azul-marinho e azul vivo | Azul de produto com superfícies neutras sofisticadas |
 | Superfícies | Cards escuros, bordas discretas, cantos arredondados | Cards claros, sombras e contornos azulados | Bordas finas neutras e elevação controlada |
@@ -23,16 +23,16 @@ O redesign é **visual e de experiência**, não uma reestruturação de regras 
 | Gráficos | Não há gráficos financeiros na referência | Séries de receitas/despesas, donut, pizza e radares | Visualização analítica com contraste, legenda clara e escala consistente |
 | Efeitos | Halo azul e painel de código contornado | Sombras visíveis em vários cards | Halo opcional em superfícies não operacionais, sombras quase imperceptíveis |
 
-**Observação de origem:** as imagens mostram somente trechos de uma landing page e do dashboard atual. Valores de cor amostrados incluem `#030303`, `#080808`, `#0A1027` na Synapse; `#001026`, `#041D3B`, `#09264C`, `#1283E2`, `#76CEF9`, `#F1F5F9`, `#FFFFFF`, `#101D31` e `#AA2738` na MACC. Os tokens, breakpoints, componentes e comportamentos definidos abaixo são propostas de design, não especificações extraídas de um repositório. Os exemplos de dados do dashboard são ilustrativos e nunca devem ser hardcoded.
+**Observação de origem:** as imagens mostram somente trechos de uma landing page e do dashboard atual. Valores de cor amostrados incluem `#030303`, `#080808`, `#0A1027` na Synapse; `#001026`, `#041D3B`, `#09264C`, `#1283E2`, `#76CEF9`, `#F1F5F9`, `#FFFFFF`, `#101D31` e `#AA2738` na HourTech. Os tokens, breakpoints, componentes e comportamentos definidos abaixo são propostas de design, não especificações extraídas de um repositório. Os exemplos de dados do dashboard são ilustrativos e nunca devem ser hardcoded.
 
 ### 1.2. Terceira referência — Efferd LLC: cards em duas camadas
 
-A terceira imagem complementa as anteriores, sem substituir a identidade MACC. A quarta imagem, um recorte ampliado do widget Gross Revenue, é a referência prioritária para a geometria: duas superfícies sobrepostas, com o cabeçalho traseiro mais estreito e o painel frontal mais largo, cobrindo a extremidade inferior do cabeçalho. O painel frontal possui contorno contínuo e quatro cantos arredondados. Não é um painel encaixado dentro de uma moldura externa. Aplicar o padrão aos KPIs e widgets analíticos nos dois temas.
+A terceira imagem complementa as anteriores, sem substituir a identidade HourTech. A quarta imagem, um recorte ampliado do widget Gross Revenue, é a referência prioritária para a geometria: duas superfícies sobrepostas, com o cabeçalho traseiro mais estreito e o painel frontal mais largo, cobrindo a extremidade inferior do cabeçalho. O painel frontal possui contorno contínuo e quatro cantos arredondados. Não é um painel encaixado dentro de uma moldura externa. Aplicar o padrão aos KPIs e widgets analíticos nos dois temas.
 
 | Referência | Preservar | Não copiar literalmente |
 |---|---|---|
 | Synapse | Minimalismo, superfícies discretas, refinamento de bordas | Layout de landing page e tipografia serifada operacional |
-| MACC | Marca, azul institucional, navegação, indicadores, gráficos e dados | Excesso de sombras e preenchimentos saturados |
+| HourTech | Marca, azul institucional, navegação, indicadores, gráficos e dados | Excesso de sombras e preenchimentos saturados |
 | Efferd LLC | Cabeçalho traseiro tonal e estreito + painel frontal mais largo, arredondado e sobreposto, conforme recorte da imagem 4 | Gráficos monocromáticos que eliminariam semântica financeira; funcionalidades e dados de marketing |
 
 **Prioridade:** para a anatomia dos cards de dashboard e análise, a seção 9.5 prevalece sobre exemplos antigos de cards planos. Para cores, marca, tipografia e dados, continuam valendo os tokens Precision Blue. A versão light é uma adaptação projetada, não uma reprodução de uma referência clara que não foi fornecida.
@@ -61,7 +61,7 @@ A paleta de identidade é o vínculo entre os dois temas. As superfícies do lig
 | blue-200 | `#B9DCFF` | Acentos suaves |
 | blue-300 | `#93C5FD` | Gráficos / texto sobre navy |
 | blue-400 | `#60A5FA` | Ação primária no dark |
-| blue-500 | `#1283E2` | Identidade MACC, gráficos |
+| blue-500 | `#1283E2` | Identidade HourTech, gráficos |
 | blue-600 | `#1264B7` | Ação primária no light, links |
 | blue-700 | `#104F91` | Hover da ação primária clara |
 | blue-800 | `#0B3B75` | Destaque tonal profundo |
@@ -238,7 +238,7 @@ Aplicação desktop-first, responsiva sem esconder operações necessárias. A e
 
 ### 6.1. Navegação
 
-Preservar o logotipo MACC, seletor de workspace, Visão geral, Financeiro e seus subitens (Contas financeiras, Transações, Contas a pagar, Contas a receber, Fluxo de caixa, Orçamentos), Comercial, Inteligência, Automações e Administração. A navegação deve usar as rotas reais existentes. Não inferir submenus de módulos não visíveis nas referências.
+Preservar o logotipo HourTech, seletor de workspace, Visão geral, Financeiro e seus subitens (Contas financeiras, Transações, Contas a pagar, Contas a receber, Fluxo de caixa, Orçamentos), Comercial, Inteligência, Automações e Administração. A navegação deve usar as rotas reais existentes. Não inferir submenus de módulos não visíveis nas referências.
 
 - Logo + nome do produto no topo; workspace abaixo, com nome, ícone e affordance de troca.
 - Grupos expansíveis com chevron, estados ativo/hover/foco e expansão estável durante navegação interna.
@@ -265,7 +265,7 @@ As grades de cards devem responder à largura do **container**, não só ao view
 
 ```text
 ┌───────────────┬────────────────────────────────────────────────────────────┐
-│ MACC          │ Topbar: breadcrumb • busca • notificações • perfil         │
+│ HourTech          │ Topbar: breadcrumb • busca • notificações • perfil         │
 │ Workspace     ├────────────────────────────────────────────────────────────┤
 │ Visão geral   │ Visão geral                    Filtros | Comparar empresas │
 │ Financeiro    │ Olá, [usuário]                         Nova despesa | + Venda│
@@ -967,14 +967,14 @@ Não substituir globalmente todas as classes antes de auditar o impacto. Em cada
 - [ ] Executar lint, typecheck, build e testes existentes; realizar testes de regressão visual/funcional conforme infraestrutura disponível.
 
 ### Critério de qualidade visual final
-A primeira impressão deve remeter à organização da MACC e ao refinamento da Synapse e à construção em duas camadas da Efferd LLC, sem parecer uma landing page aplicada sobre um dashboard. Comparar capturas com as referências e revisar hierarquia, alinhamento, ritmo de espaçamento, densidade, contraste, bordas, elevação, consistência dos componentes e legibilidade dos gráficos. Não aprovar apenas pela aparência de uma tela isolada: os padrões precisam funcionar no produto inteiro e com dados reais extensos.
+A primeira impressão deve remeter à organização da HourTech e ao refinamento da Synapse e à construção em duas camadas da Efferd LLC, sem parecer uma landing page aplicada sobre um dashboard. Comparar capturas com as referências e revisar hierarquia, alinhamento, ritmo de espaçamento, densidade, contraste, bordas, elevação, consistência dos componentes e legibilidade dos gráficos. Não aprovar apenas pela aparência de uma tela isolada: os padrões precisam funcionar no produto inteiro e com dados reais extensos.
 
 ## 19. Instrução operacional para agente de implementação
 
 Ao receber este `design.md` juntamente com o código do produto:
 
 1. Leia o documento integralmente e faça inventário dos estilos e componentes existentes. Identifique stack e versões reais, sem presumir que o exemplo CSS se aplica diretamente.
-2. Preserve toda funcionalidade, semântica, rotas, dados, permissões e identidade MACC. Não crie mocks no lugar de features reais.
+2. Preserve toda funcionalidade, semântica, rotas, dados, permissões e identidade HourTech. Não crie mocks no lugar de features reais.
 3. Implemente os tokens de light/dark e a fundação primeiro. Implemente a primitiva LayeredCard e migre MetricCard/ChartCard para ela, conforme seção 9.5. Atualize componentes compartilhados antes de páginas isoladas.
 4. Aplique shell e dashboard conforme a hierarquia proposta. Migre os demais módulos para as mesmas primitivas, mantendo densidade operacional.
 5. Se houver conflito com implementação atual, prefira compatibilidade funcional e documente a decisão. Não introduza dependências novas sem justificar.

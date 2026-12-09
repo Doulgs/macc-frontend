@@ -94,7 +94,7 @@ export default function CashChart({
                 date: row.date,
                 value: Number(row[item.key]),
                 series: item.label,
-                color: item.key === 'income' ? `url(#${patternId})` : 'var(--macc-steel)',
+                color: item.key === 'income' ? `url(#${patternId})` : 'var(--mirach-steel)',
               })),
             ),
             {
@@ -235,7 +235,7 @@ export default function CashChart({
               patternTransform="rotate(35)"
             >
               <rect width="5" height="5" fill="var(--chart-1)" />
-              <line x1="0" y1="0" x2="0" y2="5" stroke="var(--macc-deep-blue)" strokeWidth="2" />
+              <line x1="0" y1="0" x2="0" y2="5" stroke="var(--mirach-deep-blue)" strokeWidth="2" />
             </pattern>
           </defs>
         </svg>
@@ -249,7 +249,7 @@ export default function CashChart({
                   background: bars
                     ? item.key === 'income'
                       ? 'var(--chart-1)'
-                      : 'var(--macc-steel)'
+                      : 'var(--mirach-steel)'
                     : item.color,
                 }}
                 aria-hidden="true"

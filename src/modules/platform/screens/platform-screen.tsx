@@ -85,7 +85,7 @@ export function PlatformScreen() {
       </header>
       <main className="mx-auto w-full max-w-[1280px] p-4 sm:p-6 lg:p-8">
         <PageHeading
-          eyebrow="Operação MACC"
+          eyebrow="Operação HourTech"
           title="Console da plataforma"
           subtitle="Gerencie marcas, domínios e recursos das contas."
         />

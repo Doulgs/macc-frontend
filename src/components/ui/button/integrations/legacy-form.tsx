@@ -2,7 +2,7 @@
 import { forwardRef } from 'react';
 import { ButtonRoot } from '../button';
 import type { ButtonProps } from '../core/button-types';
-// Existing MACC forms rely on the browser's default submit-button behavior.
+// Existing HourTech forms rely on the browser's default submit-button behavior.
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   { type = 'submit', ...props },
   ref,

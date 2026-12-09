@@ -144,7 +144,7 @@ export function AuthScreen({
           {brand.logoUrl ? (
             <BrandMark branding={brand} />
           ) : (
-            <Image src="/brand/logo.webp" alt={brand.name} width={116} height={58} priority />
+            <Image src="/brand/logo.webp" alt={brand.name} width={116} height={98} className="rounded-md" priority />
           )}
         </Link>
         <div className="auth-form [&>p]:mt-3 [&>form]:mt-7 [&_form>.button]:w-full [&_input]:min-h-11 w-full max-w-[420px] self-center justify-self-center py-10 [&_h1]:text-[32px] [&_h1]:leading-[1.2] [&_h1]:tracking-[-.035em]">
@@ -293,7 +293,7 @@ export function AuthScreen({
             )}
           </p>
         </div>
-        <footer className="text-xs text-muted-foreground">MACC Gestão</footer>
+        <footer className="text-xs text-muted-foreground">HourTech</footer>
       </section>
       <aside className="auth-art sticky top-0 hidden h-svh items-end overflow-hidden bg-sidebar lg:grid">
         <span className="auth-art-image absolute inset-0 [&_img]:object-cover [&_img]:object-[61%_50%] after:absolute after:inset-0 after:bg-linear-to-t after:from-sidebar after:via-sidebar/40 after:to-transparent">
@@ -306,7 +306,7 @@ export function AuthScreen({
           />
         </span>
         <div className="auth-art-copy relative z-10 p-[clamp(2rem,5vw,6rem)] text-sidebar-foreground [&>span]:text-sm [&>span]:font-medium [&>span]:text-sidebar-muted [&>p]:my-4 [&>p]:text-[clamp(2.5rem,4.5vw,4.5rem)] [&>p]:leading-[1.05] [&>p]:font-semibold [&>p]:tracking-[-.045em] [&>small]:text-base [&>small]:text-sidebar-muted">
-          <span>MACC / GESTÃO</span>
+          <span>HourTech</span>
           <p>
             Controle financeiro.
             <br />

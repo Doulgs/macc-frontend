@@ -1,5 +1,5 @@
 {
-  "name": "macc-frontend",
+  "name": "hourtech",
   "version": "1.0.0",
   "private": true,
   "packageManager": "pnpm@10.32.1",
@@ -13,7 +13,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "isolated": "NEXT_DIST_DIR=.next-review node scripts/review.mjs",
-    "generate:api": "openapi-typescript ../macc-backend/docs/api/openapi.yaml --output src/types/api-contract.ts",
+    "generate:api": "openapi-typescript ../Almach/docs/openapi.yaml --output src/types/api-contract.ts",
     "test:ui": "node --test tests/ui-contracts.test.mjs",
     "test:unit": "node scripts/test-unit.mjs"
   },
