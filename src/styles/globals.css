@@ -11,6 +11,7 @@
   --color-button-foreground: var(--button-foreground);
   --color-button-hover: var(--button-hover);
   --color-button-hover-foreground: var(--button-hover-foreground);
+  --color-modal-chrome: var(--modal-chrome);
   --color-modal-body: var(--modal-body);
   --color-overlay: var(--overlay);
   --color-surface-subtle: var(--surface-subtle);

@@ -1,4 +1,5 @@
 'use client';
+import { List } from '@/components/ui/list';
 import { EmptyState } from '@/components/ui/feedback';
 import { type ApiRow } from '@/api';
 import { EntityTable } from './entity-table';
@@ -24,7 +25,7 @@ export function DetailTable({
         <h2>{title}</h2>
       </div>
       {entries.length ? (
-        <EntityTable rows={entries} columns={columns} actions={actions} />
+        <EntityTable rows={entries} columns={columns} actions={actions ? (row) => <List.Actions id={row.id}>{actions(row)}</List.Actions> : undefined} />
       ) : (
         <EmptyState title="Sem registros" />
       )}

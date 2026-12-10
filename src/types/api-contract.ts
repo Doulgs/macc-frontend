@@ -404,6 +404,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/categories/links/{type}/{id}": {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Workspace-Id"?: string;
+            };
+            path: {
+                type: "financial-accounts" | "transactions" | "transfers" | "payables" | "receivables" | "sales" | "customers" | "catalog-items" | "budgets" | "workflows";
+                id: string;
+            };
+            cookie?: never;
+        };
+        get: operations["listRecordCategories"];
+        put: operations["replaceRecordCategories"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/categories": {
         parameters: {
             query?: never;
@@ -1250,12 +1271,18 @@ export interface components {
             role: string;
         };
         Category: {
+            icon?: string;
+            color?: string;
+            description?: string;
             name: string;
-            kind: string;
+            /** @enum {string} */
+            kind: "INCOME" | "EXPENSE" | "GENERAL";
             parentId?: string;
             workspaceId?: string;
         };
         Account: {
+            icon?: string;
+            color?: string;
             name: string;
             type: string;
             currency?: string;
@@ -1315,6 +1342,8 @@ export interface components {
             timezone?: string;
         };
         Catalog: {
+            icon?: string;
+            color?: string;
             name: string;
             kind: string;
             sku?: string;
@@ -1411,12 +1440,18 @@ export interface components {
             status?: string;
         };
         CategoryPatch: {
+            icon?: string;
+            color?: string;
+            description?: string;
             name?: string;
-            kind?: string;
+            /** @enum {string} */
+            kind?: "INCOME" | "EXPENSE" | "GENERAL";
             parentId?: string;
             status?: string;
         };
         AccountPatch: {
+            icon?: string;
+            color?: string;
             name?: string;
             type?: string;
             institution?: string;
@@ -2442,6 +2477,58 @@ export interface operations {
                 content: {
                     "*/*": Record<string, never>;
                 };
+            };
+        };
+    };
+    listRecordCategories: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Workspace-Id"?: string;
+            };
+            path: {
+                type: "financial-accounts" | "transactions" | "transfers" | "payables" | "receivables" | "sales" | "customers" | "catalog-items" | "budgets" | "workflows";
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Categorias disponíveis e selecionadas no workspace */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    replaceRecordCategories: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Workspace-Id"?: string;
+            };
+            path: {
+                type: "financial-accounts" | "transactions" | "transfers" | "payables" | "receivables" | "sales" | "customers" | "catalog-items" | "budgets" | "workflows";
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    categoryIds: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description Vínculos atualizados */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

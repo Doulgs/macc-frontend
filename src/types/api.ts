@@ -27,7 +27,7 @@ export type Workspace = {
   isPrimary?: boolean;
 };
 export type Session = {
-  user: { id: string; fullName: string; email: string; emailVerifiedAt?: string | null; legalName?: string; tradeName?: string; document?: string; documentType?: DocumentType };
+  user: components['schemas']['ProfilePatch'] & { id: string; fullName: string; email: string; emailVerifiedAt?: string | null };
   account: { id: string; name: string; slug: string };
   workspaces: Workspace[];
   activeWorkspaceId?: string;

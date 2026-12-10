@@ -3,7 +3,7 @@ export type Option = { value: string; label: string };
 export type FieldSpec = {
   key: string;
   label: string;
-  type?: 'text' | 'date' | 'amount' | 'number' | 'email' | 'select' | 'textarea';
+  type?: 'text' | 'date' | 'amount' | 'number' | 'email' | 'select' | 'textarea' | 'icon' | 'color';
   required?: boolean;
   default?: string | number;
   options?: Option[];
@@ -36,6 +36,7 @@ export type ResourceSpec = {
   group: string;
   title: string;
   createLabel: string;
+  feature?: string;
   read: string;
   write: string;
   fields: FieldSpec[];

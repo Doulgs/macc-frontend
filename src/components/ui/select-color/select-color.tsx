@@ -6,10 +6,12 @@ import { Popover } from '@/components/ui/popover';
 import { ColorContent } from './parts/color-content';
 import type { SelectColorProps } from './core/color-types';
 import { normalizeHex } from './utils/color';
-export function SelectColor({
+export function ColorPicker({
   label = 'Selecionar cor',
   disabled,
+  iconOnly = false,
   name,
+  id,
   ...props
 }: SelectColorProps) {
   const [open, setOpen] = useState(false);
@@ -17,20 +19,20 @@ export function SelectColor({
     <>
       <Popover open={open} onOpenChange={setOpen}>
         <Popover.Trigger asChild>
-          <Button type="button" variant="outline" aria-label={label} disabled={disabled}>
-            <span
+          <Button id={id} type="button" variant={iconOnly ? "ghost" : "outline"} size={iconOnly ? "icon" : undefined} aria-label={label} title={iconOnly ? label : undefined} disabled={disabled}>
+            {!iconOnly && <span
               className="size-5 shrink-0 rounded-full bg-[var(--selected-color)]"
               style={
                 {
                   '--selected-color': normalizeHex(props.value) || 'var(--primary)',
                 } as React.CSSProperties
               }
-            />
-            <Palette size={16} />
-            <span>{props.value || label}</span>
+            />}
+            <Palette size={18} aria-hidden="true" />
+            {!iconOnly && <span>{props.value || label}</span>}
           </Button>
         </Popover.Trigger>
-        <Popover.Content align="start">
+        <Popover.Content align="start" className="border border-border">
           <ColorContent {...props} onClose={() => setOpen(false)} />
         </Popover.Content>
       </Popover>

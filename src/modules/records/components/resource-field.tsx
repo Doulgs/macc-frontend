@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Field, inputClassName, Textarea, Input } from '@/components/ui/fields';
 import { Select } from '@/components/ui/select';
+import { IconPicker } from '@/components/ui/icon-picker';
+import { ColorPicker } from '@/components/ui/color-picker';
 import { DatePicker } from '@/components/ui/date-picker';
 import { normalizePage, type ApiPage, type ApiRow } from '@/api';
 import { useScopedQuery } from '@/contexts/workspace';
@@ -60,6 +62,10 @@ export function ResourceField({
             event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
           ) => onChange(event.target.value),
         };
+        if (spec.type === 'icon')
+          return <IconPicker id={props.id} name={name} value={value ?? ''} onValueChange={onChange} />;
+        if (spec.type === 'color')
+          return <ColorPicker id={props.id} name={name} value={value ?? ''} onValueChange={onChange} allowClear />;
         if (spec.type === 'select')
           return (
             <>

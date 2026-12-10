@@ -4,4 +4,5 @@ export type NavItem = {
   icon: React.ElementType;
   permission?: string;
   feature?: string;
+  disabled?: boolean;
 };

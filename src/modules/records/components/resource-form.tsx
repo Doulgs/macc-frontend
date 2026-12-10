@@ -1,8 +1,10 @@
 'use client';
 import { saveRecord } from '../services/records.service';
 import { useRef, useState } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Tag, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { IconPicker, PickerIcon } from '@/components/ui/icon-picker';
+import { ColorPicker } from '@/components/ui/color-picker';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogBody, DialogFooter, DialogClose } from '@/components/ui/dialog';
 import { workspaceHeaders, errorFields, errorMessage, type ApiRow } from '@/api';
@@ -81,6 +83,14 @@ export function ResourceForm({
     setError('');
     const validation: Record<string, string> = {};
     const payload: Payload = parseFields(fields, values, '', validation);
+    if (method === 'patch') {
+      for (const field of fields) {
+        if (field.type === 'icon' || field.type === 'color' ||
+            (path.startsWith('/categories/') && field.key === 'description')) {
+          payload[field.key] = values[field.key]?.trim() ?? '';
+        }
+      }
+    }
     if (collection) {
       payload[collection] = lines.map((index) => {
         const prefix = index + '.';
@@ -152,7 +162,7 @@ export function ResourceForm({
 
   function renderField(spec: FieldSpec, prefix = '') {
     const selectedKind = values.kind || values.type;
-    const categoryField = spec.resource === '/financial-categories' && !spec.params && selectedKind;
+    const categoryField = (spec.resource === '/categories' || spec.resource === '/financial-categories') && !spec.params && selectedKind;
     const field = categoryField ? { ...spec, params: { kind: selectedKind } } : spec;
     const key = prefix + spec.key;
     return (
@@ -165,18 +175,27 @@ export function ResourceForm({
         onChange={(value) => {
           setValue(key, value);
           if (spec.key === 'type' && path === '/transactions') setValue('categoryId', '');
-          if (spec.key === 'kind' && path === '/financial-categories') setValue('parentId', '');
+          if (spec.key === 'kind' && path === '/categories') setValue('parentId', '');
         }}
       />
     );
   }
 
+  const appearanceFields = fields.filter((field) => field.type === 'icon' || field.type === 'color');
+  const bodyFields = fields.filter((field) => field.type !== 'icon' && field.type !== 'color');
   const preview = collection === 'items' ? salePreview(lines, values) : undefined;
   return (
     <Dialog
       open
       onOpenChange={onClose}
       title={title}
+      icon={values.icon ? <PickerIcon value={values.icon} /> : (path === '/categories' || path.startsWith('/categories/')) ? <Tag /> : undefined}
+      iconColor={values.color}
+      headerActions={appearanceFields.length > 0 && appearanceFields.map((field) => {
+        const Picker = field.type === 'icon' ? IconPicker : ColorPicker;
+        return <Picker key={field.key} iconOnly disabled={busy} allowClear
+          value={values[field.key] ?? ''} onValueChange={(value) => setValue(field.key, value)} />;
+      })}
       description={
         description ??
         (destructive
@@ -189,7 +208,12 @@ export function ResourceForm({
       <form ref={formRef} className="contents" onSubmit={submit} noValidate>
         <DialogBody className="grid gap-5">
           <div className="form-grid grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {fields.map((field) => renderField(field))}
+            {bodyFields.map((field) => renderField(field))}
+            {appearanceFields.map((field) => errors[field.key] && (
+              <p key={field.key} role="alert" className="col-span-full text-sm text-danger">
+                {field.label} · {errors[field.key]}
+              </p>
+            ))}
           </div>
           {collection && (
             <>

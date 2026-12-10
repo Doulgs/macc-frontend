@@ -38,10 +38,12 @@ export function DashboardScreen({
   query,
   cashflow = false,
   heading,
+  headerNavigation,
 }: {
   query: Record<string, unknown>;
   cashflow?: boolean;
   heading?: string;
+  headerNavigation?: React.ReactNode;
 }) {
   const { workspace, can, feature, session } = useWorkspace();
   const [comparison, setComparison] = useState(false);
@@ -127,6 +129,7 @@ export function DashboardScreen({
         }
         actions={
           <>
+            {headerNavigation}
             {allowed && (
               <PeriodFilters
                 initial={period}

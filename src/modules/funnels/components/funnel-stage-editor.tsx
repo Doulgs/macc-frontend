@@ -5,7 +5,7 @@ import { Dialog, DialogBody, DialogFooter, DialogClose } from '@/components/ui/d
 import { Field, Input } from '@/components/ui/fields';
 import { Button } from '@/components/ui/button';
 import { SelectColor } from '@/components/ui/select-color';
-import { SelectIcon } from '@/components/ui/select-icon';
+import { IconPreview, SelectIcon } from '@/components/ui/select-icon';
 import type { FunnelStage } from '../types/funnel.types';
 export function FunnelStageEditor({
   stage,
@@ -25,7 +25,14 @@ export function FunnelStageEditor({
       open
       onOpenChange={onClose}
       title={stage ? 'Editar etapa' : 'Nova etapa'}
-      icon={<Columns3 />}
+      icon={icon ? <IconPreview name={icon} /> : <Columns3 />}
+      iconColor={color}
+      headerActions={
+        <>
+          <SelectIcon iconOnly value={icon} onValueChange={setIcon} />
+          <SelectColor iconOnly value={color} onValueChange={setColor} />
+        </>
+      }
       description="Personalize a etapa do seu funil."
       composed
     >
@@ -52,10 +59,6 @@ export function FunnelStageEditor({
               />
             )}
           </Field>
-          <div className="flex flex-wrap gap-3">
-            <SelectColor value={color} onValueChange={setColor} />
-            <SelectIcon value={icon} onValueChange={setIcon} />
-          </div>
         </DialogBody>
         <DialogFooter>
           <DialogClose asChild>

@@ -17,6 +17,7 @@
   --popover: var(--card);
   --popover-foreground: var(--foreground);
   --surface-subtle: #f0f2f1;
+  --modal-chrome: var(--card);
   --modal-body: var(--surface-subtle);
   --surface-raised: #ffffff;
   --layered-shell: #e8ebea;
@@ -117,7 +118,8 @@ html[data-theme='dark'] {
   --foreground: var(--hourtech-text);
   --card: #171b1a;
   --surface-subtle: #202524;
-  --modal-body: var(--card);
+  --modal-chrome: #171b1a;
+  --modal-body: #202524;
   --surface-raised: #232b29;
   --layered-shell: var(--surface-subtle);
   --layered-body: var(--card);

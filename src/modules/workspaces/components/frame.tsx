@@ -70,8 +70,8 @@ export function Frame({
   const collapsed = sidebarManual ? savedCollapsed : savedCollapsed || tablet;
   const toggleCollapsed = usePreferences((state) => state.toggleCollapsed);
   const groups = visibleNavigation(can, feature);
-  const links = groups.flatMap((group) => group.links);
-  const initials = session.user.fullName
+  const links = groups.flatMap((group) => group.links).filter((link) => !link.disabled);
+  const initials = (session.user.displayName || session.user.fullName)
     .trim()
     .split(/\s+/)
     .slice(0, 2)

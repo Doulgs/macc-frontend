@@ -1,6 +1,7 @@
 'use client';
+import { MenuContent } from '@/components/ui/dropdown-menu';
 import { cn } from '@/utils';
-import { Check, ChevronDown } from 'lucide-react';
+import { Check, ChevronDown, Lock } from 'lucide-react';
 import Link from 'next/link';
 import { Collapsible, DropdownMenu } from 'radix-ui';
 import { useId } from 'react';
@@ -20,11 +21,22 @@ export function NavigationModule({
 }) {
   const moduleId = useId();
   const activeLink = group.links.find(
-    (link) => pathname === link.href || pathname.startsWith(link.href + '/'),
+    (link) => {
+      const path = link.href.split('?')[0];
+      return !link.disabled && (pathname === path || pathname.startsWith(path + '/'));
+    },
   );
   const Icon = group.icon;
 
-  function renderLink({ label, href, icon: LinkIcon }: NavItem) {
+  function renderLink({ label, href, icon: LinkIcon, disabled }: NavItem) {
+    if (disabled) return (
+      <div key={href} aria-disabled="true" title={label + ' · indisponível'}
+        className="relative flex min-h-11 items-center gap-3 rounded-2xl px-3 text-sm text-sidebar-muted group-[.is-collapsed]/shell:justify-center group-[.is-collapsed]/shell:px-0 group-[.is-collapsed]/shell:[&>span]:hidden">
+        <LinkIcon size={21} aria-hidden="true" />
+        <span className="flex-1">{label}</span>
+        <Lock size={14} aria-hidden="true" className="shrink-0 group-[.is-collapsed]/shell:absolute group-[.is-collapsed]/shell:right-1 group-[.is-collapsed]/shell:bottom-1 group-[.is-collapsed]/shell:size-3" />
+      </div>
+    );
     const active = activeLink?.href === href;
     return (
       <Link
@@ -77,35 +89,36 @@ export function NavigationModule({
         >
           <Icon size={20} aria-hidden="true" />
         </DropdownMenu.Trigger>
-        <DropdownMenu.Portal>
-          <DropdownMenu.Content
-            className="dropdown-content z-[60] max-h-[min(60vh,360px)] min-w-52 max-w-[min(22rem,90vw)] overflow-y-auto rounded-xl border border-border bg-popover p-1 text-popover-foreground shadow-popover"
-            side="right"
-            align="start"
-            sideOffset={12}
-          >
-            <DropdownMenu.Label className="dropdown-label px-3 py-2 text-xs font-medium text-muted-foreground">
-              {group.label}
-            </DropdownMenu.Label>
-            {group.links.map(({ href, label, icon: ItemIcon }) => (
-              <DropdownMenu.Item
-                asChild
-                className="dropdown-item flex min-h-10 cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm outline-none data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground"
-                key={href}
+        <MenuContent
+          title={group.label}
+          className="max-h-[min(60vh,360px)] max-w-[min(22rem,90vw)] overflow-y-auto"
+          side="right"
+          align="start"
+          sideOffset={12}
+        >
+          {group.links.map(({ href, label, icon: ItemIcon, disabled }) => (
+            <DropdownMenu.Item
+              asChild={!disabled}
+              disabled={disabled}
+              className="dropdown-item flex min-h-10 cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm outline-none data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground data-[disabled]:opacity-50"
+              key={href}
+            >
+              {disabled ? (
+                <><ItemIcon size={16} aria-hidden="true" /> {label}<Lock size={14} className="ml-auto" aria-hidden="true" /></>
+              ) : (
+              <Link
+                href={href}
+                aria-current={activeLink?.href === href ? 'page' : undefined}
+                onClick={onNavigate}
               >
-                <Link
-                  href={href}
-                  aria-current={activeLink?.href === href ? 'page' : undefined}
-                  onClick={onNavigate}
-                >
-                  <ItemIcon size={16} aria-hidden="true" />
-                  {label}
-                  {activeLink?.href === href && <Check size={14} aria-hidden="true" />}
-                </Link>
-              </DropdownMenu.Item>
-            ))}
-          </DropdownMenu.Content>
-        </DropdownMenu.Portal>
+                <ItemIcon size={16} aria-hidden="true" />
+                {label}
+                {activeLink?.href === href && <Check size={14} aria-hidden="true" />}
+              </Link>
+              )}
+            </DropdownMenu.Item>
+          ))}
+        </MenuContent>
       </DropdownMenu.Root>
     );
 

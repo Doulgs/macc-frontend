@@ -9,6 +9,7 @@ import type { SelectIconProps } from './core/icon-types';
 export function SelectIcon({
   label = 'Selecionar ícone',
   disabled,
+  iconOnly = false,
   name,
   ...props
 }: SelectIconProps) {
@@ -19,12 +20,12 @@ export function SelectIcon({
     <>
       <Popover open={open} onOpenChange={setOpen}>
         <Popover.Trigger asChild>
-          <Button type="button" variant="outline" aria-label={label} disabled={disabled}>
-            <Icon size={18} />
-            <span>{selected?.label || label}</span>
+          <Button type="button" variant={iconOnly ? "ghost" : "outline"} size={iconOnly ? "icon" : undefined} aria-label={label} title={iconOnly ? label : undefined} disabled={disabled}>
+            {iconOnly ? <Shapes size={18} aria-hidden="true" /> : <Icon size={18} aria-hidden="true" />}
+            {!iconOnly && <span>{selected?.label || label}</span>}
           </Button>
         </Popover.Trigger>
-        <Popover.Content align="start">
+        <Popover.Content align="start" className="border border-border">
           <IconContent {...props} onClose={() => setOpen(false)} />
         </Popover.Content>
       </Popover>

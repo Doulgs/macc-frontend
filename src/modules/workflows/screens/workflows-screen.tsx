@@ -1,7 +1,8 @@
 'use client';
 import { useState } from 'react';
-import { ChevronRight, Plus } from 'lucide-react';
+import { ChevronRight, Plus, Tags } from 'lucide-react';
 import { PageHeading } from '@/components/layout/page-heading';
+import { RecordCategoriesDialog } from '@/modules/records';
 import { Button } from '@/components/ui/button';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/feedback';
 import { useScopedQuery, useWorkspace } from '@/contexts/workspace';
@@ -14,11 +15,12 @@ export function WorkflowsScreen() {
   const workflows = useScopedQuery<Workflow[]>('/workflows', undefined, {
     enabled: allowed,
   });
+  const [categoryTarget, setCategoryTarget] = useState<{ workspaceId: string; id: string; name: string }>();
   const [selection, setSelection] = useState<{ workspace: string; id: string }>();
   if (!allowed)
     return (
       <EmptyState
-        title="Automações indisponíveis"
+        title="Fluxos indisponíveis"
         detail="Seu perfil não pode acessar automações nesta empresa."
       />
     );
@@ -33,12 +35,21 @@ export function WorkflowsScreen() {
     <>
       <PageHeading
         eyebrow="Inteligência"
-        title="Automações"
+        title="Fluxos"
         actions={
           workspace.can('workflows.write') && (
-            <Button onClick={() => setSelection({ workspace: workspace.workspace.id, id: 'new' })}>
-              <Plus size={17} /> Novo fluxo
-            </Button>
+            <>
+              {initial && (
+                <Button variant="outline" onClick={() => setCategoryTarget({
+                  workspaceId: workspace.workspace.id, id: initial.id, name: initial.name,
+                })}>
+                  <Tags size={17} /> Categorias
+                </Button>
+              )}
+              <Button onClick={() => setSelection({ workspace: workspace.workspace.id, id: 'new' })}>
+                <Plus size={17} /> Novo fluxo
+              </Button>
+            </>
           )
         }
       />
@@ -67,6 +78,10 @@ export function WorkflowsScreen() {
           title="Nenhum fluxo cadastrado"
           detail="Crie um fluxo para avisar sua equipe antes do vencimento de uma conta."
         />
+      )}
+      {categoryTarget?.workspaceId === workspace.workspace.id && (
+        <RecordCategoriesDialog resource="/workflows" id={categoryTarget.id} title={categoryTarget.name}
+          onClose={() => setCategoryTarget(undefined)} />
       )}
     </>
   );

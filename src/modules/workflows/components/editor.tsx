@@ -566,6 +566,7 @@ export function Editor({
                     <th>Resultado</th>
                     <th>Início</th>
                     <th>Tentativas</th>
+                        <th scope="col" className="w-12"><span className="sr-only">Menu de opções</span></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -587,6 +588,7 @@ export function Editor({
                           }).format(new Date(run.startedAt))}
                         </td>
                         <td>{run.attempts}</td>
+                        <td className="w-12 text-right" data-label="Menu de opções"><List.Actions id={run.id} /></td>
                       </tr>
                     </List.Item>
                   ))}

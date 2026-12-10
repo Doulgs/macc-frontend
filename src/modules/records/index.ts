@@ -1,5 +1,6 @@
 export { ResourceScreen } from './screens/resource-screen';
 export { RecordActions } from './components/record-actions';
+export { RecordCategoriesDialog } from './components/record-categories-dialog';
 
 export { ResourceDetailScreen } from './screens/resource-detail-screen';
 

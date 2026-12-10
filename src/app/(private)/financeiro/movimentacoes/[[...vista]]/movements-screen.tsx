@@ -29,12 +29,8 @@ export function MovementsScreen({
       : [];
   const active = tabs.find(({ slug }) => slug === view);
   if (!active) return <EmptyState title="Visualização indisponível" />;
-  return (
-    <div
-      data-layout={active.resource ? 'list-page' : undefined}
-      className="flex min-h-0 flex-col [&>section]:flex-1 [&>section]:lg:h-auto lg:has-[>section]:h-full"
-    >
-      <nav aria-label="Movimentações" className="mb-4 flex shrink-0 flex-wrap gap-2">
+  const navigation = (
+      <nav aria-label="Movimentações" className="flex shrink-0 flex-wrap gap-2">
         {tabs.map(({ slug, title }) => (
           <Link
             key={slug}
@@ -49,16 +45,23 @@ export function MovementsScreen({
           </Link>
         ))}
       </nav>
+  );
+  return (
+    <div
+      data-layout={active.resource ? 'list-page' : undefined}
+      className="flex min-h-0 flex-col [&>section]:flex-1 [&>section]:lg:h-auto lg:has-[>section]:h-full"
+    >
       {active.resource ? (
         <ResourceScreen
           resource={active.resource}
           heading="Movimentações"
+          headerNavigation={navigation}
           key={view + JSON.stringify(query)}
           initialCreate={typeof query.novo === 'string' ? query.novo : undefined}
           queryFilters={query}
         />
       ) : (
-        <DashboardScreen query={query} cashflow heading="Movimentações" />
+        <DashboardScreen query={query} cashflow heading="Movimentações" headerNavigation={navigation} />
       )}
     </div>
   );

@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { ArrowLeftRight, Plus, Search } from 'lucide-react';
 import { PageHeading } from '@/components/layout/page-heading';
-import { SearchInput } from '@/components/ui/search-input';
+import { ExpandableSearch } from '@/components/ui/search-input';
 import { List } from '@/components/ui/list';
 import { Pagination } from '@/components/ui/pagination';
 import { Button } from '@/components/ui/button';
@@ -31,11 +31,13 @@ export function ResourceScreen({
   initialCreate,
   queryFilters,
   heading,
+  headerNavigation,
 }: {
   resource: string;
   initialCreate?: string;
   queryFilters?: Record<string, unknown>;
   heading?: string;
+  headerNavigation?: React.ReactNode;
 }) {
   const spec = resources[resource];
   const { workspace, can, feature } = useWorkspace();
@@ -49,7 +51,7 @@ export function ResourceScreen({
   const [filterOpen, setFilterOpen] = useState(false);
   const [filterError, setFilterError] = useState('');
   const requiredFeature =
-    spec.group === 'Comercial' ? 'SALES' : resource === 'budgets' ? 'BUDGETS' : 'FINANCIAL_CORE';
+    spec.feature ?? (resource === 'budgets' ? 'BUDGETS' : 'FINANCIAL_CORE');
   const permitted = can(spec.read) && feature(requiredFeature);
   const allowCreate = permitted && can(spec.write);
   const createEditor = (type?: string): Editor => ({
@@ -211,6 +213,35 @@ export function ResourceScreen({
         title={heading ?? spec.title}
         actions={
           <>
+            {permitted && (
+              <div className="flex flex-wrap items-center gap-2">
+                <ExpandableSearch
+                  placeholder="Buscar por nome ou descrição…"
+                  maxLength={160}
+                  value={draft.q}
+                  onChange={(event) => setDraft({ ...draft, q: event.target.value })}
+                  onSearch={() => selectFilters({ ...filters, q: draft.q })}
+                />
+                <div className="flex flex-wrap items-center gap-2">
+                  <FilterPopover
+                    open={filterOpen}
+                    count={Object.keys(populated(filters)).length}
+                    onOpenChange={(open) => {
+                      if (open) setDraft(filters);
+                      setFilterOpen(open);
+                    }}
+                  >
+                    {filterForm}
+                  </FilterPopover>
+                  {hasFilters && (
+                    <Button type="button" variant="ghost" size="small" onClick={reset}>
+                      Limpar filtros
+                    </Button>
+                  )}
+                </div>
+              </div>
+            )}
+            {headerNavigation}
             {resource === 'accounts' && can('transfers.create') && (
               <Button variant="outline" onClick={() => setEditor(transferEditor)}>
                 <ArrowLeftRight size={17} /> Transferir
@@ -225,43 +256,6 @@ export function ResourceScreen({
         }
       />
       <List className="flex-1">
-        {permitted && (
-          <List.Header>
-            <form
-              className="w-full min-w-0 sm:max-w-md"
-              onSubmit={(event) => {
-                event.preventDefault();
-                selectFilters({ ...filters, q: draft.q });
-              }}
-            >
-              <SearchInput
-                aria-label="Buscar registros"
-                placeholder="Buscar por nome ou descrição…"
-                maxLength={160}
-                value={draft.q}
-                onChange={(event) => setDraft({ ...draft, q: event.target.value })}
-              />
-            </form>
-            <div className="flex flex-wrap items-center gap-2">
-              <FilterPopover
-                open={filterOpen}
-                count={Object.keys(populated(filters)).length}
-                onOpenChange={(open) => {
-                  if (open) setDraft(filters);
-                  setFilterOpen(open);
-                }}
-              >
-                {filterForm}
-              </FilterPopover>
-              {hasFilters && (
-                <Button type="button" variant="ghost" size="small" onClick={reset}>
-                  Limpar filtros
-                </Button>
-              )}
-            </div>
-          </List.Header>
-        )}
-
         {!permitted ? (
           <EmptyState
             title="Acesso restrito"
@@ -272,27 +266,29 @@ export function ResourceScreen({
         ) : query.isError ? (
           <ErrorState error={query.error} retry={() => void query.refetch()} />
         ) : !result?.items.length ? (
-          <EmptyState
-            title={
-              hasFilters ? 'Nenhum resultado para estes filtros' : 'Nenhum registro neste workspace'
-            }
-            detail={
-              hasFilters
-                ? 'Altere os filtros para ampliar a busca.'
-                : 'Os registros desta empresa aparecerão aqui.'
-            }
-            action={
-              hasFilters ? (
-                <Button size="small" variant="outline" onClick={reset}>
-                  Limpar filtros
-                </Button>
-              ) : allowCreate ? (
-                <Button size="small" variant="outline" onClick={() => setEditor(createEditor())}>
-                  {spec.createLabel}
-                </Button>
-              ) : undefined
-            }
-          />
+          <div className="grid min-h-48 flex-1 place-items-center">
+            <EmptyState
+              title={
+                hasFilters ? 'Nenhum resultado para estes filtros' : 'Nenhum registro neste workspace'
+              }
+              detail={
+                hasFilters
+                  ? 'Altere os filtros para ampliar a busca.'
+                  : 'Os registros deste workspace aparecerão aqui.'
+              }
+              action={
+                hasFilters ? (
+                  <Button size="small" variant="outline" onClick={reset}>
+                    Limpar filtros
+                  </Button>
+                ) : allowCreate ? (
+                  <Button size="small" variant="outline" onClick={() => setEditor(createEditor())}>
+                    {spec.createLabel}
+                  </Button>
+                ) : undefined
+              }
+            />
+          </div>
         ) : (
           <EntityTable
             rows={result.items}
@@ -306,7 +302,7 @@ export function ResourceScreen({
             }}
           />
         )}
-        {result && (
+        {!!result?.totalItems && (
           <List.Footer>
             <Pagination
               page={page + 1}

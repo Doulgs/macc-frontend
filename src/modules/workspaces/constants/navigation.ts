@@ -1,15 +1,14 @@
 import {
   ArrowLeftRight,
   Building2,
+  Settings,
   CalendarDays,
-  ChartNoAxesCombined,
   ContactRound,
   FileChartColumn,
   Landmark,
-  Funnel,
+  Columns3,
   LayoutDashboard,
   Package,
-  Palette,
   ShieldCheck,
   ShoppingBag,
   SlidersHorizontal,
@@ -40,7 +39,28 @@ export const navigation = [
     ],
   },
   {
-    label: 'Financeiro',
+    label: 'Cadastros',
+    icon: ShoppingBag,
+    standalone: false,
+    links: [
+      {
+        label: 'Produtos',
+        href: '/catalogo',
+        icon: Package,
+        permission: 'catalog.read',
+        feature: 'SALES',
+      },
+      {
+        label: 'Clientes',
+        href: '/clientes',
+        icon: ContactRound,
+        permission: 'customer.read',
+        feature: 'SALES',
+      },
+    ],
+  },
+  {
+    label: 'Carteira',
     icon: Wallet,
     standalone: false,
     links: [
@@ -65,13 +85,6 @@ export const navigation = [
         permission: 'budget.read',
         feature: 'BUDGETS',
       },
-    ],
-  },
-  {
-    label: 'Comercial',
-    icon: ShoppingBag,
-    standalone: false,
-    links: [
       {
         label: 'Vendas',
         href: '/vendas',
@@ -79,34 +92,26 @@ export const navigation = [
         permission: 'sales.read',
         feature: 'SALES',
       },
-      {
-        label: 'Funil',
-        href: '/funnels',
-        icon: Funnel,
-        permission: 'sales.read',
-        feature: 'SALES',
-      },
-      {
-        label: 'Clientes',
-        href: '/clientes',
-        icon: ContactRound,
-        permission: 'customer.read',
-        feature: 'SALES',
-      },
-      {
-        label: 'Catálogo',
-        href: '/catalogo',
-        icon: Package,
-        permission: 'catalog.read',
-        feature: 'SALES',
-      },
     ],
   },
   {
-    label: 'Inteligência',
-    icon: ChartNoAxesCombined,
+    label: 'Automações',
+    icon: Workflow,
     standalone: false,
     links: [
+      {
+        label: 'Fluxos',
+        href: '/automacoes',
+        icon: Workflow,
+        permission: 'workflows.read',
+        feature: 'workflows',
+      },
+      {
+        label: 'Kanban',
+        href: '/funnels',
+        icon: Columns3,
+        disabled: true,
+      },
       {
         label: 'Relatórios',
         href: '/relatorios',
@@ -117,29 +122,29 @@ export const navigation = [
     ],
   },
   {
-    label: 'Automações',
-    icon: Workflow,
-    standalone: false,
-    links: [
-      {
-        label: 'Gerenciar automações',
-        href: '/automacoes',
-        icon: Workflow,
-        permission: 'workflows.read',
-        feature: 'workflows',
-      },
-    ],
-  },
-  {
     label: 'Administração',
     icon: SlidersHorizontal,
     standalone: false,
     links: [
       {
-        label: 'Empresas',
-        href: '/configuracoes/workspaces',
+        label: 'Plataforma',
+        href: '/plataforma',
+        icon: ShieldCheck,
+        permission: 'platform.read',
+        feature: 'platform',
+      },
+    ],
+  },
+  {
+    label: 'Configurações',
+    icon: Settings,
+    standalone: false,
+    links: [
+      {
+        label: 'Organização',
+        href: '/configuracoes/organizacao',
         icon: Building2,
-        permission: 'workspaces.read',
+        permission: 'workspaces.manage',
       },
       {
         label: 'Equipe',
@@ -153,14 +158,6 @@ export const navigation = [
         icon: Tags,
         permission: 'financial.read',
         feature: 'FINANCIAL_CORE',
-      },
-      { label: 'Aparência', href: '/configuracoes/aparencia', icon: Palette },
-      {
-        label: 'Plataforma',
-        href: '/plataforma',
-        icon: ShieldCheck,
-        permission: 'platform.read',
-        feature: 'platform',
       },
     ],
   },

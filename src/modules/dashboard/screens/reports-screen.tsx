@@ -222,7 +222,7 @@ export function ReportsScreen({ query }: { query: Record<string, unknown> }) {
             ) : result.isError ? (
               <ErrorState error={result.error} retry={() => void result.refetch()} />
             ) : rows.length ? (
-              <EntityTable rows={rows.slice(page * 50, (page + 1) * 50)} columns={config.columns} />
+              <EntityTable rows={rows.slice(page * 50, (page + 1) * 50)} columns={config.columns} copyRowId={false} />
             ) : (
               <EmptyState
                 title="Sem dados no período"

@@ -1,4 +1,5 @@
 'use client';
+import { Globe } from 'lucide-react';
 import { addPlatformDomain, verifyPlatformDomain } from '../services/platform.service';
 import { List } from '@/components/ui/list';
 import { useState, type FormEvent } from 'react';
@@ -80,16 +81,17 @@ export function Domains({ brand, grant }: { brand: Brand; grant: string }) {
                           abaixo.
                         </p>
                         <code>{domain.challenge}</code>
-                        <Button
-                          variant="outline"
-                          size="small"
-                          disabled={busy}
-                          onClick={() => void verify(domain.id)}
-                        >
-                          Verificar DNS
-                        </Button>
                       </>
                     )}
+                    <div className="ml-auto">
+                      <List.Actions id={domain.id}>
+                        {!domain.verifiedAt && (
+                          <List.Action disabled={busy} onSelect={() => void verify(domain.id)}>
+                            <Globe aria-hidden="true" /> Verificar DNS
+                          </List.Action>
+                        )}
+                      </List.Actions>
+                    </div>
                   </li>
                 </List.Item>
               ))}

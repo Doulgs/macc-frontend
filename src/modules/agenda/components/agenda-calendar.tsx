@@ -1,7 +1,8 @@
 'use client';
+import { List } from '@/components/ui/list';
 
 import { useEffect, useRef, type CSSProperties } from 'react';
-import { CalendarDays, CircleCheck } from 'lucide-react';
+import { Pencil, CalendarDays, CircleCheck } from 'lucide-react';
 import { formatCivilDate, shiftMonth } from '@/components/ui/calendar';
 import { cn } from '@/utils';
 import {
@@ -343,10 +344,12 @@ export function Schedule({
   month,
   itemsByDate,
   onOpen,
+  onDelete,
 }: {
   month: string;
   itemsByDate: CalendarProps['itemsByDate'];
   onOpen: CalendarProps['onOpen'];
+  onDelete: (item: AgendaItem) => void;
 }) {
   const days = [...itemsByDate.keys()].filter((day) => day.startsWith(month)).sort();
   return (
@@ -360,12 +363,12 @@ export function Schedule({
             <h2 className="text-sm font-semibold capitalize">{fullDate.format(civilDay(day))}</h2>
             <ul className="space-y-2">
               {itemsByDate.get(day)?.map((item) => (
-                <li key={item.id}>
+                <li key={item.id} className="flex items-center gap-1">
                   <button
                     type="button"
                     onClick={() => onOpen(item)}
                     className={cn(
-                      'flex w-full flex-wrap gap-x-3 rounded-lg border px-3 py-2 text-left text-sm',
+                      'flex min-w-0 flex-1 flex-wrap gap-x-3 rounded-lg border px-3 py-2 text-left text-sm',
                       eventColor(item),
                     )}
                   >
@@ -377,6 +380,9 @@ export function Schedule({
                       <span className="text-muted-foreground">{item.location}</span>
                     )}
                   </button>
+                  <List.Actions id={item.id} onDelete={() => onDelete(item)}>
+                    <List.Action onSelect={() => onOpen(item)}><Pencil aria-hidden="true" /> Editar</List.Action>
+                  </List.Actions>
                 </li>
               ))}
             </ul>

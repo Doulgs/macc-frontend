@@ -7,31 +7,44 @@ import { Button } from '../../button';
 import { useModalContext } from '../core/modal-context';
 export function ModalHeader({
   title,
-  subtitle = 'Confira as informações e conclua a ação.',
+  subtitle,
   icon,
+  iconColor,
+  actions,
   className,
 }: {
   title: ReactNode;
   subtitle?: string;
   icon?: ReactNode;
+  iconColor?: string;
+  actions?: ReactNode;
   className?: string;
 }) {
   const { close, busy } = useModalContext();
+  const badgeColor = iconColor && /^#[0-9a-f]{6}$/i.test(iconColor) ? iconColor : undefined;
+  const luminance = badgeColor
+    ? [1, 3, 5].reduce((sum, start, index) => {
+        const channel = parseInt(badgeColor.slice(start, start + 2), 16) / 255;
+        const linear = channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+        return sum + linear * [0.2126, 0.7152, 0.0722][index];
+      }, 0)
+    : 0;
   return (
     <header
       className={cn(
-        'dialog-header relative z-10 flex shrink-0 items-center gap-3 border-b border-border bg-card px-4 py-3 shadow-card',
+        'dialog-header relative z-10 flex shrink-0 items-center gap-3 border-b border-border bg-modal-chrome px-5 py-4 sm:px-6',
         className,
       )}
     >
       <span
         aria-hidden="true"
-        className="dialog-icon grid size-10 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground shadow-card [&_svg]:size-5"
+        style={badgeColor ? { backgroundColor: badgeColor, color: luminance > 0.179 ? "#000" : "#fff" } : undefined}
+        className="dialog-icon grid size-11 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground shadow-card [&_svg]:size-5"
       >
         {icon ?? <PanelsTopLeft />}
       </span>
       <div className="min-w-0 flex-1">
-        <Primitive.Title className="text-lg leading-6 font-semibold tracking-[-.02em] text-foreground">
+        <Primitive.Title className="text-xl leading-7 font-semibold tracking-[-.02em] text-foreground">
           {title}
         </Primitive.Title>
         {subtitle && (
@@ -40,17 +53,20 @@ export function ModalHeader({
           </Primitive.Description>
         )}
       </div>
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        className="shrink-0 rounded-xl text-muted-foreground"
-        aria-label="Fechar"
-        disabled={busy}
-        onClick={() => close('close-button')}
-      >
-        <X size={20} />
-      </Button>
+      <div className="flex shrink-0 items-center gap-3">
+        {actions}
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="shrink-0 rounded-xl text-muted-foreground"
+          aria-label="Fechar"
+          disabled={busy}
+          onClick={() => close('close-button')}
+        >
+          <X size={20} />
+        </Button>
+      </div>
     </header>
   );
 }

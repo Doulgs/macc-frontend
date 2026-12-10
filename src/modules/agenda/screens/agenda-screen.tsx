@@ -143,6 +143,10 @@ function AgendaWorkspace({ scope, timezone }: { scope: string; timezone: string 
 
   const calendarProps = { today, itemsByDate, onOpen: setEditor, onAdd: addEvent };
 
+  function deleteItem(item: AgendaItem) {
+    if (!update(item, true)) throw new Error('Não foi possível excluir o item da agenda.');
+  }
+
   return (
     <section aria-labelledby="agenda-title" className="min-w-0">
       <header className="mb-5 flex flex-wrap items-center justify-between gap-4">
@@ -212,6 +216,7 @@ function AgendaWorkspace({ scope, timezone }: { scope: string; timezone: string 
           tasks={items.filter((item) => item.kind === 'task')}
           onOpen={setEditor}
           onAdd={addTask}
+          onDelete={deleteItem}
           onMove={(task, status) => setMoveError(!update({ ...task, status }))}
         />
       ) : view === 'month' ? (
@@ -227,7 +232,7 @@ function AgendaWorkspace({ scope, timezone }: { scope: string; timezone: string 
           }}
         />
       ) : view === 'schedule' ? (
-        <Schedule month={month} itemsByDate={itemsByDate} onOpen={setEditor} />
+        <Schedule month={month} itemsByDate={itemsByDate} onOpen={setEditor} onDelete={deleteItem} />
       ) : (
         <TimeCalendar
           {...calendarProps}

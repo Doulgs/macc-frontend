@@ -2,9 +2,10 @@
 
 import { isDomainId } from "@/utils/domain-id";
 import { ModalPresence } from '@/components/ui/dialog';
+import { List } from '@/components/ui/list';
 import Link from 'next/link';
 import { useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowUpRight, RotateCcw, ArrowLeft } from 'lucide-react';
 import { PageHeading } from '@/components/layout/page-heading';
 import { Button } from '@/components/ui/button';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/feedback';
@@ -35,7 +36,7 @@ export function ResourceDetailScreen({ resource, id }: { resource: string; id: s
   const [editor, setEditor] = useState<Editor>();
   const valid = isDomainId(id);
   const requiredFeature =
-    spec.group === 'Comercial' ? 'SALES' : resource === 'budgets' ? 'BUDGETS' : 'FINANCIAL_CORE';
+    spec.feature ?? (resource === 'budgets' ? 'BUDGETS' : 'FINANCIAL_CORE');
   const permitted = can(spec.read) && feature(requiredFeature);
   const query = useScopedQuery<ApiRow>(spec.path + '/' + id, undefined, {
     enabled: valid && permitted,
@@ -123,11 +124,11 @@ export function ResourceDetailScreen({ resource, id }: { resource: string; id: s
               data={row.installments ?? row.receivables}
               columns={installmentColumns}
               actions={(item) => (
-                <Button asChild variant="outline" size="small">
+                <List.Action asChild>
                   <Link href={'/financeiro/a-receber/' + String(item.receivableId ?? item.id)}>
-                    Abrir recebível
+                    <ArrowUpRight aria-hidden="true" /> Abrir recebível
                   </Link>
-                </Button>
+                </List.Action>
               )}
             />
           </>
@@ -170,10 +171,9 @@ export function ResourceDetailScreen({ resource, id }: { resource: string; id: s
               can('transactions.reverse')
                 ? (payment) =>
                     payment.reversedAt || payment.status === 'REVERSED' ? null : (
-                      <Button
-                        variant="danger"
-                        size="small"
-                        onClick={() =>
+                      <List.Action
+                        className="text-danger"
+                        onSelect={() =>
                           setEditor({
                             path: '/payments/' + payment.id + '/reverse',
                             fields: [
@@ -191,8 +191,8 @@ export function ResourceDetailScreen({ resource, id }: { resource: string; id: s
                           })
                         }
                       >
-                        Estornar
-                      </Button>
+                        <RotateCcw aria-hidden="true" /> Estornar
+                      </List.Action>
                     )
                 : undefined
             }
@@ -205,9 +205,9 @@ export function ResourceDetailScreen({ resource, id }: { resource: string; id: s
               data={row.sales}
               columns={resources.sales.columns.filter((column) => column.type !== 'link')}
               actions={(sale) => (
-                <Button asChild variant="outline" size="small">
-                  <Link href={'/vendas/' + sale.id}>Ver venda</Link>
-                </Button>
+                <List.Action asChild>
+                  <Link href={'/vendas/' + sale.id}><ArrowUpRight aria-hidden="true" /> Ver venda</Link>
+                </List.Action>
               )}
             />
             <DetailTable title="Recebíveis" data={row.receivables} columns={installmentColumns} />

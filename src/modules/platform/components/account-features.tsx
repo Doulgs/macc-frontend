@@ -1,4 +1,5 @@
 'use client';
+import { Save } from 'lucide-react';
 import { updatePlatformAccount, updateAccountFeature } from '../services/platform.service';
 import { List } from '@/components/ui/list';
 import { useState, type FormEvent } from 'react';
@@ -101,6 +102,7 @@ export function AccountFeatures({
                   <li key={feature.featureKey}>
                     <form
                       className="grid justify-items-start gap-3 border-t border-border py-4 [&_label:has(input[type=checkbox])]:flex [&_label:has(input[type=checkbox])]:items-center [&_label:has(input[type=checkbox])]:gap-2"
+                      id={'feature-' + feature.featureKey}
                       onSubmit={(event) => void updateFeature(feature, event)}
                     >
                       <label>
@@ -133,15 +135,18 @@ export function AccountFeatures({
                           </label>
                         </div>
                       )}
-                      <Button
-                        variant="outline"
-                        size="small"
-                        type="submit"
-                        disabled={busy || account.status === 'CLOSED'}
-                      >
-                        Salvar recurso
-                      </Button>
                     </form>
+                    <div className="flex justify-end">
+                      <List.Actions id={feature.featureKey}>
+                        <List.Action disabled={busy || account.status === 'CLOSED'}
+                          onSelect={() => {
+                            const form = document.getElementById('feature-' + feature.featureKey);
+                            if (form instanceof HTMLFormElement) form.requestSubmit();
+                          }}>
+                          <Save aria-hidden="true" /> Salvar recurso
+                        </List.Action>
+                      </List.Actions>
+                    </div>
                   </li>
                 </List.Item>
               ))}

@@ -1,8 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { CircleCheck, Ellipsis, Plus } from 'lucide-react';
+import { ArrowRight, CalendarDays, ListOrdered, Pencil, CircleCheck, Ellipsis, Plus } from 'lucide-react';
 import { DropdownMenu } from 'radix-ui';
+import { List } from '@/components/ui/list';
 import { Button } from '@/components/ui/button';
 import { formatCivilDate } from '@/components/ui/calendar';
 import { taskStatuses, type AgendaItem, type TaskStatus } from '../agenda-model';
@@ -15,11 +16,13 @@ export function TaskBoard({
   onOpen,
   onAdd,
   onMove,
+  onDelete,
 }: {
   tasks: Task[];
   onOpen: (task: Task) => void;
   onAdd: (status: TaskStatus) => void;
   onMove: (task: Task, status: TaskStatus) => void;
+  onDelete: (task: Task) => void;
 }) {
   return (
     <div className="grid gap-4 lg:grid-cols-3">
@@ -31,6 +34,7 @@ export function TaskBoard({
           onOpen={onOpen}
           onAdd={onAdd}
           onMove={onMove}
+          onDelete={onDelete}
         />
       ))}
     </div>
@@ -43,12 +47,14 @@ function TaskColumn({
   onOpen,
   onAdd,
   onMove,
+  onDelete,
 }: {
   status: TaskStatus;
   tasks: Task[];
   onOpen: (task: Task) => void;
   onAdd: (status: TaskStatus) => void;
   onMove: (task: Task, status: TaskStatus) => void;
+  onDelete: (task: Task) => void;
 }) {
   const [sort, setSort] = useState('date');
   const sorted = [...tasks].sort((a, b) =>
@@ -72,10 +78,10 @@ function TaskColumn({
             <DropdownMenu.Content align="end" className={agendaMenuClass}>
               <DropdownMenu.RadioGroup value={sort} onValueChange={setSort}>
                 <DropdownMenu.RadioItem value="date" className={agendaOptionClass}>
-                  <DropdownMenu.ItemIndicator>✓</DropdownMenu.ItemIndicator> Ordenar por data
+                  <DropdownMenu.ItemIndicator>✓</DropdownMenu.ItemIndicator> <CalendarDays size={16} aria-hidden="true" /> Ordenar por data
                 </DropdownMenu.RadioItem>
                 <DropdownMenu.RadioItem value="title" className={agendaOptionClass}>
-                  <DropdownMenu.ItemIndicator>✓</DropdownMenu.ItemIndicator> Ordenar por título
+                  <DropdownMenu.ItemIndicator>✓</DropdownMenu.ItemIndicator> <ListOrdered size={16} aria-hidden="true" /> Ordenar por título
                 </DropdownMenu.RadioItem>
               </DropdownMenu.RadioGroup>
             </DropdownMenu.Content>
@@ -115,6 +121,14 @@ function TaskColumn({
                   </time>
                 )}
               </button>
+              <List.Actions id={task.id} onDelete={() => onDelete(task)}>
+                <List.Action onSelect={() => onOpen(task)}><Pencil aria-hidden="true" /> Editar tarefa</List.Action>
+                {taskStatuses.filter((target) => target !== status).map((target) => (
+                  <List.Action key={target} onSelect={() => onMove(task, target)}>
+                    <ArrowRight aria-hidden="true" /> Mover para {target}
+                  </List.Action>
+                ))}
+              </List.Actions>
             </li>
           ))}
         </ul>

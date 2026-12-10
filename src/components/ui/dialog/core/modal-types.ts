@@ -29,6 +29,8 @@ export type DialogProps = {
   children: ReactNode;
   busy?: boolean;
   icon?: ReactNode;
+  headerActions?: ReactNode;
+  iconColor?: string;
   size?: ModalSize;
   composed?: boolean;
 };

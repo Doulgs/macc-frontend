@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/fields';
 import { Select } from '@/components/ui/select';
 import { IconPreview } from '@/components/ui/select-icon';
-import { GripVertical, MoreHorizontal, Plus } from 'lucide-react';
+import { Pencil, GripVertical, MoreHorizontal, Plus } from 'lucide-react';
 import { DropdownMenu } from 'radix-ui';
 import { useState } from 'react';
 import type { FunnelOpportunity, FunnelStage } from '../types/funnel.types';
@@ -73,10 +73,10 @@ export function FunnelColumn({
                 className="z-[70] min-w-44 rounded-2xl bg-popover p-2 text-sm text-popover-foreground shadow-popover"
               >
                 <DropdownMenu.Item
-                  className="cursor-pointer rounded-xl px-3 py-3 outline-none data-[highlighted]:bg-accent"
+                  className="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-3 outline-none data-[highlighted]:bg-accent"
                   onSelect={onEdit}
                 >
-                  Editar etapa
+                  <Pencil size={16} aria-hidden="true" /> Editar etapa
                 </DropdownMenu.Item>
               </DropdownMenu.Content>
             </DropdownMenu.Portal>

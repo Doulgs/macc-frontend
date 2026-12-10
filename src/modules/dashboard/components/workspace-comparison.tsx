@@ -38,6 +38,7 @@ export function WorkspaceComparison({ period }: { period: { startDate: string; e
                   </th>
                 ),
               )}
+                    <th scope="col" className="w-12"><span className="sr-only">Menu de opções</span></th>
             </tr>
           </thead>
           <tbody>
@@ -69,6 +70,7 @@ export function WorkspaceComparison({ period }: { period: { startDate: string; e
                         </td>
                       ))
                     )}
+                    <td className="w-12 text-right" data-label="Menu de opções"><List.Actions id={workspace.id} /></td>
                   </tr>
                 </List.Item>
               );

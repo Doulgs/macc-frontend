@@ -1,4 +1,5 @@
 'use client';
+import { PickerIcon } from '@/components/ui/icon-picker';
 import { List } from '@/components/ui/list';
 import { useMemo } from 'react';
 import Link from 'next/link';
@@ -40,6 +41,7 @@ export function EntityTable({
   actions,
   sort,
   sortBy,
+  copyRowId = true,
 }: {
   rows: ApiRow[];
   columns: ColumnSpec[];
@@ -47,6 +49,7 @@ export function EntityTable({
   actions?: (row: ApiRow) => React.ReactNode;
   sort?: string;
   sortBy?: (id: string) => void;
+  copyRowId?: boolean;
 }) {
   const { workspace } = useWorkspace();
   const tableColumns = useMemo<ColumnDef<ApiRow>[]>(() => {
@@ -56,6 +59,16 @@ export function EntityTable({
       accessorFn: (row) => rowValue(row, column.key, column.aliases),
       cell: ({ getValue, row }) => {
         const value = getValue();
+        const icon = row.original.icon;
+        const color = row.original.color;
+        const name = column.key === 'name' && (typeof icon === 'string' || typeof color === 'string')
+          ? <span className="inline-flex items-center gap-2">
+              <span style={{ color: typeof color === 'string' ? color : undefined }}>
+                <PickerIcon value={typeof icon === 'string' ? icon : undefined} size={16} />
+              </span>
+              {String(value ?? rowName(row.original))}
+            </span>
+          : undefined;
         switch (column.type) {
           case 'money':
             return money(value, String(row.original.currency ?? workspace.currency));
@@ -66,24 +79,25 @@ export function EntityTable({
           case 'link':
             return (
               <Link href={detailRoute + '/' + row.original.id}>
-                {String(value ?? rowName(row.original))}
+                {name ?? String(value ?? rowName(row.original))}
               </Link>
             );
           case 'kind':
             return labels[String(value)] ?? String(value ?? '—');
           default:
-            return String(value ?? '—');
+            return name ?? String(value ?? '—');
         }
       },
     }));
-    if (actions)
-      fields.push({
-        id: 'actions',
-        header: 'Ações',
-        cell: ({ row }) => actions(row.original),
-      });
+    fields.push({
+      id: 'actions',
+      header: () => <span className="sr-only">Menu de opções</span>,
+      cell: ({ row }) => actions
+        ? actions(row.original)
+        : <List.Actions id={copyRowId ? row.original.id : undefined} />,
+    });
     return fields;
-  }, [columns, actions, workspace, detailRoute]);
+  }, [columns, actions, workspace, detailRoute, copyRowId]);
   // The table instance is used locally. React Compiler must not memoize its getters.
   // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable({
@@ -122,7 +136,7 @@ export function EntityTable({
                   <th
                     key={header.id}
                     className={
-                      numeric.has(header.column.id) ? 'text-right tabular-nums' : undefined
+                      header.column.id === 'actions' ? 'w-12 text-right' : numeric.has(header.column.id) ? 'text-right tabular-nums' : undefined
                     }
                     scope="col"
                     aria-sort={
@@ -164,11 +178,13 @@ export function EntityTable({
                   <td
                     key={cell.id}
                     className={
-                      numeric.has(cell.column.id)
+                      cell.column.id === 'actions'
+                        ? 'w-12 text-right'
+                        : numeric.has(cell.column.id)
                         ? 'text-right whitespace-nowrap tabular-nums'
                         : 'max-w-80 break-words'
                     }
-                    data-label={String(cell.column.columnDef.header ?? '')}
+                    data-label={cell.column.id === 'actions' ? 'Menu de opções' : String(cell.column.columnDef.header ?? '')}
                   >
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
                   </td>

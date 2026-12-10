@@ -9,7 +9,7 @@ import {
   LogOut,
   Monitor,
   Moon,
-  Settings2,
+  UserRound,
   Sun,
 } from 'lucide-react';
 import Link from 'next/link';
@@ -54,7 +54,7 @@ export function AccountMenu({
           <span className="max-w-48 truncate text-xs leading-4 text-sidebar-muted">
             {workspace.tradeName || workspace.legalName}
           </span>
-          <strong className="max-w-48 truncate text-sm leading-5">{session.user.fullName}</strong>
+          <strong className="max-w-48 truncate text-sm leading-5">{session.user.displayName || session.user.fullName}</strong>
         </span>
         <span className="avatar grid size-9 shrink-0 place-items-center rounded-xl bg-sidebar-border text-xs font-semibold text-sidebar-foreground">
           {initials}
@@ -73,7 +73,7 @@ export function AccountMenu({
             </span>
             <span className="grid min-w-0 gap-0.5">
               <strong className="truncate text-[15px] leading-5 font-semibold">
-                {session.user.fullName}
+                {session.user.displayName || session.user.fullName}
               </strong>
               <span className="truncate text-sm leading-5 font-normal text-muted-foreground">
                 {session.user.email}
@@ -130,9 +130,9 @@ export function AccountMenu({
             </DropdownMenu.RadioGroup>
           )}
           <DropdownMenu.Item asChild className={itemClass}>
-            <Link href="/configuracoes/aparencia">
-              <Settings2 size={17} className="shrink-0 text-muted-foreground" aria-hidden="true" />
-              Aparência
+            <Link href="/configuracoes/conta">
+              <UserRound size={17} className="shrink-0 text-muted-foreground" aria-hidden="true" />
+              Conta
               <ChevronRight size={16} className="ml-auto shrink-0 text-muted-foreground" />
             </Link>
           </DropdownMenu.Item>

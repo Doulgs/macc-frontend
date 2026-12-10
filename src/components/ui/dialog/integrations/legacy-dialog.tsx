@@ -14,15 +14,17 @@ export function Dialog({
   children,
   busy = false,
   icon,
+  headerActions,
+  iconColor,
   size = 'lg',
   composed = false,
 }: DialogProps) {
   return (
-    <ModalRoot open={open} onOpenChange={onOpenChange} busy={busy} hasDescription>
+    <ModalRoot open={open} onOpenChange={onOpenChange} busy={busy} hasDescription={!!description}>
       <ModalPortal>
         <ModalOverlay />
         <ModalContent size={size}>
-          <ModalHeader title={title} subtitle={description} icon={icon} />
+          <ModalHeader title={title} subtitle={description} icon={icon} iconColor={iconColor} actions={headerActions} />
           {composed ? children : <ModalBody>{children}</ModalBody>}
         </ModalContent>
       </ModalPortal>

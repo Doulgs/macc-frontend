@@ -14,7 +14,7 @@ const publicPosts = new Set([
 const establishesSession = new Set(["auth/login", "auth/select-account", "auth/register", "invitations/accept"]);
 const protectedResources = new Set([
   "workspaces", "memberships", "users", "invitations", "financial-accounts",
-  "transactions", "transfers", "payables", "receivables", "payments", "financial-categories", "budgets",
+  "transactions", "transfers", "payables", "receivables", "payments", "financial-categories", "categories", "budgets",
   "sales", "customers", "catalog-items", "dashboard", "reports", "exports",
   "workflows", "platform", "notifications", "audit-logs",
 ]);

@@ -5,7 +5,6 @@ import { List } from '@/components/ui/list';
 import { useMutation } from '@tanstack/react-query';
 import { BellRing, Check } from 'lucide-react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/feedback';
 import { workspaceHeaders, errorMessage } from '@/api';
 import { useRefreshWorkspace, useScopedQuery, useWorkspace } from '@/contexts/workspace';
@@ -47,7 +46,7 @@ export function NotificationsList() {
       ) : (
         <List className="flex-1">
           <List.Body asChild>
-            <ul className="m-0 list-none rounded-2xl bg-card p-0 [&_li]:grid [&_li]:grid-cols-[auto_minmax(0,1fr)] [&_li]:items-center [&_li]:gap-3 [&_li]:p-4 [&_li>svg]:text-primary [&_p]:mt-1 [&_p]:text-sm [&_p]:text-muted-foreground sm:[&_li]:grid-cols-[auto_minmax(0,1fr)_auto]">
+            <ul className="m-0 list-none rounded-2xl bg-card p-0 [&_li]:grid [&_li]:grid-cols-[auto_minmax(0,1fr)_auto] [&_li]:items-center [&_li]:gap-3 [&_li]:p-4 [&_li>svg]:text-primary [&_p]:mt-1 [&_p]:text-sm [&_p]:text-muted-foreground">
               {notices.data.map((notice) => (
                 <List.Item asChild key={notice.id}>
                   <li key={notice.id}>
@@ -67,20 +66,20 @@ export function NotificationsList() {
                         }).format(new Date(notice.createdAt))}
                       </p>
                     </div>
-                    {notice.readAt ? (
-                      <span className="inline-flex min-h-6 items-center gap-1.5 rounded-md bg-muted px-2 py-1 text-xs text-muted-foreground">
+                    {notice.readAt && (
+                      <span className="col-start-2 inline-flex min-h-6 items-center gap-1.5 rounded-md bg-muted px-2 py-1 text-xs text-muted-foreground">
                         <Check size={14} /> Lida
                       </span>
-                    ) : (
-                      <Button
-                        variant="outline"
-                        size="small"
-                        disabled={read.isPending}
-                        onClick={() => read.mutate(notice.id)}
-                      >
-                        Marcar como lida
-                      </Button>
                     )}
+                    <div className="col-start-3 row-start-1 justify-self-end">
+                      <List.Actions id={notice.id}>
+                        {!notice.readAt && (
+                          <List.Action disabled={read.isPending} onSelect={() => read.mutate(notice.id)}>
+                            <Check aria-hidden="true" /> Marcar como lida
+                          </List.Action>
+                        )}
+                      </List.Actions>
+                    </div>
                   </li>
                 </List.Item>
               ))}

@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, ChevronDown } from 'lucide-react';
+import { Calendar, CalendarDays, CalendarRange, CalendarX, Check, ChevronDown, CircleCheck, Columns3, Grid2X2, List, Sun } from 'lucide-react';
 import { DropdownMenu } from 'radix-ui';
 import { Button } from '@/components/ui/button';
 import { agendaViews, type AgendaView } from '../agenda-model';
@@ -15,6 +15,12 @@ export const agendaFilters = [
   ['completed', 'Mostrar tarefas concluídas'],
 ] as const;
 export type AgendaFilters = Record<(typeof agendaFilters)[number][0], boolean>;
+
+const viewIcons = {
+  day: Calendar, week: CalendarRange, month: CalendarDays,
+  year: Grid2X2, schedule: List, fourDays: Columns3,
+};
+const filterIcons = { weekends: Sun, declined: CalendarX, completed: CircleCheck };
 
 export function AgendaMenu({
   view,
@@ -40,40 +46,48 @@ export function AgendaMenu({
             value={view}
             onValueChange={(value) => onView(value as AgendaView)}
           >
-            {agendaViews.map(([value, label, shortcut]) => (
-              <DropdownMenu.RadioItem
-                key={value}
-                value={value}
+            {agendaViews.map(([value, label, shortcut]) => {
+              const Icon = viewIcons[value];
+              return (
+                <DropdownMenu.RadioItem
+                  key={value}
+                  value={value}
+                  className={agendaOptionClass}
+                  aria-keyshortcuts={shortcut}
+                >
+                  <span className="w-4">
+                    <DropdownMenu.ItemIndicator>
+                      <Check size={14} />
+                    </DropdownMenu.ItemIndicator>
+                  </span>
+                  <Icon size={16} aria-hidden="true" />
+                  {label}
+                  <kbd className="ml-auto pl-5 text-xs text-muted-foreground">{shortcut}</kbd>
+                </DropdownMenu.RadioItem>
+              );
+            })}
+          </DropdownMenu.RadioGroup>
+          <DropdownMenu.Separator className="my-1 border-t border-border" />
+          {agendaFilters.map(([key, label]) => {
+            const Icon = filterIcons[key];
+            return (
+              <DropdownMenu.CheckboxItem
+                key={key}
+                checked={filters[key]}
                 className={agendaOptionClass}
-                aria-keyshortcuts={shortcut}
+                onSelect={(event) => event.preventDefault()}
+                onCheckedChange={(checked) => onFilter(key, checked === true)}
               >
                 <span className="w-4">
                   <DropdownMenu.ItemIndicator>
                     <Check size={14} />
                   </DropdownMenu.ItemIndicator>
                 </span>
+                <Icon size={16} aria-hidden="true" />
                 {label}
-                <kbd className="ml-auto pl-5 text-xs text-muted-foreground">{shortcut}</kbd>
-              </DropdownMenu.RadioItem>
-            ))}
-          </DropdownMenu.RadioGroup>
-          <DropdownMenu.Separator className="my-1 border-t border-border" />
-          {agendaFilters.map(([key, label]) => (
-            <DropdownMenu.CheckboxItem
-              key={key}
-              checked={filters[key]}
-              className={agendaOptionClass}
-              onSelect={(event) => event.preventDefault()}
-              onCheckedChange={(checked) => onFilter(key, checked === true)}
-            >
-              <span className="w-4">
-                <DropdownMenu.ItemIndicator>
-                  <Check size={14} />
-                </DropdownMenu.ItemIndicator>
-              </span>
-              {label}
-            </DropdownMenu.CheckboxItem>
-          ))}
+              </DropdownMenu.CheckboxItem>
+            );
+          })}
         </DropdownMenu.Content>
       </DropdownMenu.Portal>
     </DropdownMenu.Root>

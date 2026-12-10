@@ -3,7 +3,7 @@ import { updateMembership } from '../services/workspaces.service';
 import { Pagination } from '@/components/ui/pagination';
 import { List } from '@/components/ui/list';
 import { useState } from 'react';
-import { MailPlus } from 'lucide-react';
+import { Pencil, MailPlus } from 'lucide-react';
 import { toast } from 'sonner';
 import { PageHeading } from '@/components/layout/page-heading';
 import { Button } from '@/components/ui/button';
@@ -89,7 +89,7 @@ export function TeamScreen() {
                   <th scope="col">Pessoa</th>
                   <th scope="col">Papel</th>
                   <th scope="col">Situação</th>
-                  <th scope="col">Ações</th>
+                  <th scope="col" className="w-12"><span className="sr-only">Menu de opções</span></th>
                 </tr>
               </thead>
               <tbody>
@@ -112,22 +112,20 @@ export function TeamScreen() {
                             ? 'Convidado'
                             : 'Ativo'}
                       </td>
-                      <td>
-                        {(can('users.manage') || can('users.invite')) &&
-                          member.role !== 'OWNER' &&
-                          member.user?.email !== session.user.email &&
-                          member.email !== session.user.email && (
-                            <Button
-                              variant="outline"
-                              size="small"
-                              onClick={() => {
+                      <td className="text-right">
+                        <List.Actions id={member.id} label={'Menu de opções de ' + (member.fullName ?? member.email ?? 'membro')}>
+                          {(can('users.manage') || can('users.invite')) &&
+                            member.role !== 'OWNER' &&
+                            member.user?.email !== session.user.email &&
+                            member.email !== session.user.email && (
+                              <List.Action onSelect={() => {
                                 setError('');
                                 setEditing(member);
-                              }}
-                            >
-                              Editar acesso
-                            </Button>
-                          )}
+                              }}>
+                                <Pencil aria-hidden="true" /> Editar acesso
+                              </List.Action>
+                            )}
+                        </List.Actions>
                       </td>
                     </tr>
                   </List.Item>

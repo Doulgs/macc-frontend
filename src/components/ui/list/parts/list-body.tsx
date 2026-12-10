@@ -13,7 +13,7 @@ export const ListBody = forwardRef<HTMLDivElement, ListSlotProps>(function ListB
       ref={ref}
       data-slot="list-body"
       className={cn(
-        'min-h-0 min-w-0 flex-1 overflow-auto overscroll-contain px-4 sm:px-6',
+        'min-h-0 min-w-0 flex-1 overflow-auto overscroll-contain px-4 has-[>table]:px-0 sm:px-6 sm:has-[>table]:px-0',
         className,
       )}
       {...props}

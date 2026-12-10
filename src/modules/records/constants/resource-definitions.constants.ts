@@ -85,8 +85,14 @@ export const date: FieldSpec = {
   required: true,
 };
 
+const appearanceFields: FieldSpec[] = [
+  { key: 'icon', label: 'Ícone', type: 'icon' },
+  { key: 'color', label: 'Cor', type: 'color' },
+];
+
 export const accountFields: FieldSpec[] = [
   name,
+  ...appearanceFields,
   { key: 'type', label: 'Tipo', type: 'select', options: accountTypes, required: true },
   { key: 'institution', label: 'Banco ou instituição' },
   { key: 'openingDate', label: 'Data de abertura', type: 'date', default: 'today' },
@@ -95,7 +101,12 @@ export const accountFields: FieldSpec[] = [
 
 export const categoryFields: FieldSpec[] = [
   name,
-  { key: 'kind', label: 'Tipo', type: 'select', options: transactionTypes, required: true },
+  {
+    key: 'kind', label: 'Tipo', type: 'select', required: true, default: 'GENERAL',
+    options: [{ value: 'GENERAL', label: 'Geral' }, ...transactionTypes],
+  },
+  ...appearanceFields,
+  { key: 'description', label: 'Descrição', type: 'textarea', full: true, max: 500 },
 ];
 
 export const customerFields: FieldSpec[] = [
@@ -114,6 +125,7 @@ export const customerFields: FieldSpec[] = [
 
 export const catalogFields: FieldSpec[] = [
   name,
+  ...appearanceFields,
   { key: 'kind', label: 'Tipo', type: 'select', options: catalogTypes, required: true },
   { key: 'sku', label: 'SKU' },
   { key: 'unit', label: 'Unidade' },
@@ -123,7 +135,7 @@ export const catalogFields: FieldSpec[] = [
 export const resources: Record<string, ResourceSpec> = {
   accounts: {
     path: '/financial-accounts',
-    group: 'Financeiro',
+    group: 'Carteira',
     title: 'Contas financeiras',
     createLabel: 'Nova conta',
     detailRoute: '/financeiro/contas',
@@ -132,6 +144,7 @@ export const resources: Record<string, ResourceSpec> = {
     fields: accountFields,
     editFields: [
       name,
+      ...appearanceFields,
       { key: 'type', label: 'Tipo', type: 'select', options: accountTypes },
       { key: 'institution', label: 'Banco ou instituição' },
       activeStatus,
@@ -151,7 +164,7 @@ export const resources: Record<string, ResourceSpec> = {
   },
   transactions: {
     path: '/transactions',
-    group: 'Financeiro',
+    group: 'Carteira',
     title: 'Transações',
     createLabel: 'Novo lançamento',
     detailRoute: '/financeiro/transacoes',
@@ -213,16 +226,16 @@ export const resources: Record<string, ResourceSpec> = {
   payables: obligation(false),
   receivables: obligation(true),
   categories: {
-    path: '/financial-categories',
+    path: '/categories',
     group: 'Configurações',
     title: 'Categorias',
     createLabel: 'Nova categoria',
     read: 'financial.read',
     write: 'financial.write',
-    fields: [...categoryFields, { ...category, key: 'parentId', label: 'Categoria pai' }],
+    fields: [...categoryFields, { ...category, resource: '/categories', key: 'parentId', label: 'Categoria pai' }],
     editFields: [
       ...categoryFields,
-      { ...category, key: 'parentId', label: 'Categoria pai' },
+      { ...category, resource: '/categories', key: 'parentId', label: 'Categoria pai' },
       activeStatus,
     ],
     statuses: activeStatuses,
@@ -234,7 +247,8 @@ export const resources: Record<string, ResourceSpec> = {
   },
   customers: {
     path: '/customers',
-    group: 'Comercial',
+    group: 'Cadastros',
+    feature: 'SALES',
     title: 'Clientes',
     createLabel: 'Novo cliente',
     detailRoute: '/clientes',
@@ -252,8 +266,9 @@ export const resources: Record<string, ResourceSpec> = {
   },
   catalog: {
     path: '/catalog-items',
-    group: 'Comercial',
-    title: 'Catálogo',
+    group: 'Cadastros',
+    feature: 'SALES',
+    title: 'Produtos',
     createLabel: 'Novo item',
     read: 'catalog.read',
     write: 'catalog.write',
@@ -335,7 +350,8 @@ export const resources: Record<string, ResourceSpec> = {
   },
   sales: {
     path: '/sales',
-    group: 'Comercial',
+    group: 'Carteira',
+    feature: 'SALES',
     title: 'Vendas',
     createLabel: 'Nova venda',
     read: 'sales.read',
@@ -431,6 +447,7 @@ export const labels: Record<string, string> = Object.fromEntries(
     ...paymentStatuses,
     ...transactionStatuses,
     ...transactionTypes,
+    { value: 'GENERAL', label: 'Geral' },
     ...accountTypes,
     ...catalogTypes,
     ...resources.budgets.statuses!,
@@ -446,7 +463,7 @@ function obligation(receive: boolean): ResourceSpec {
   return {
     path: receive ? '/receivables' : '/payables',
     title: receive ? 'Contas a receber' : 'Contas a pagar',
-    group: 'Financeiro',
+    group: 'Carteira',
     createLabel: receive ? 'Novo recebível' : 'Nova conta a pagar',
     detailRoute: receive ? '/financeiro/a-receber' : '/financeiro/a-pagar',
     read: 'financial.read',
