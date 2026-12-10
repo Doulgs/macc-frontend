@@ -16,7 +16,7 @@ export function CashPanel({
   className?: string;
   compact?: boolean;
 }) {
-  const { company } = useWorkspace();
+  const { workspace } = useWorkspace();
   const result = useScopedQuery<CashRow[]>('/dashboard/cashflow', params);
   const hasMovements = result.data?.some((row) =>
     [
@@ -42,7 +42,7 @@ export function CashPanel({
       ) : hasMovements ? (
         <CashChart
           rows={result.data}
-          currency={company.currency}
+          currency={workspace.currency}
           projected={projected}
           view="compare"
           bars={compact}

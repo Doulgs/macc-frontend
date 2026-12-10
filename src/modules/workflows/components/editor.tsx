@@ -23,7 +23,7 @@ import { Button } from '@/components/ui/button';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/feedback';
 import { Field, Input } from '@/components/ui/fields';
 import { Select } from '@/components/ui/select';
-import { companyHeaders, errorMessage } from '@/api';
+import { workspaceHeaders, errorMessage } from '@/api';
 import { useRefreshWorkspace, useScopedQuery, useWorkspace } from '@/contexts/workspace';
 import { RuleNode } from './rule-node';
 import {
@@ -58,7 +58,7 @@ export function Editor({
   initial?: Workflow;
   onCreated: (id: string) => void;
 }) {
-  const { company, can } = useWorkspace();
+  const { workspace, can } = useWorkspace();
   const refresh = useRefreshWorkspace();
   const editable = can('workflows.write');
   const publishable = can('workflows.publish');
@@ -199,7 +199,7 @@ export function Editor({
           branch: (edge.sourceHandle ?? undefined) as Branch | undefined,
         })),
       };
-      const config = { headers: companyHeaders(company.id) };
+      const config = { headers: workspaceHeaders(workspace.id) };
       const payload = {
         name: name.trim(),
         definition,
@@ -228,7 +228,7 @@ export function Editor({
         current.id,
         action,
         {},
-        { headers: companyHeaders(company.id) },
+        { headers: workspaceHeaders(workspace.id) },
       );
       setCurrent(data);
       await refresh();
@@ -583,7 +583,7 @@ export function Editor({
                           {new Intl.DateTimeFormat('pt-BR', {
                             dateStyle: 'short',
                             timeStyle: 'short',
-                            timeZone: company.timezone,
+                            timeZone: workspace.timezone,
                           }).format(new Date(run.startedAt))}
                         </td>
                         <td>{run.attempts}</td>

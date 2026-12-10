@@ -14,20 +14,23 @@ export type Problem = {
   code?: string;
   fieldErrors?: Record<string, string[]>;
 };
-export type Company = {
+export type DocumentType = components['schemas']['DocumentType'];
+export type Workspace = {
   id: string;
   legalName: string;
   tradeName?: string;
+  documentType?: DocumentType;
+  documentNumber?: string;
   currency: string;
   timezone: string;
   role?: string;
   isPrimary?: boolean;
 };
 export type Session = {
-  user: { id: string; fullName: string; email: string; emailVerifiedAt?: string | null };
+  user: { id: string; fullName: string; email: string; emailVerifiedAt?: string | null; legalName?: string; tradeName?: string; document?: string; documentType?: DocumentType };
   account: { id: string; name: string; slug: string };
-  companies: Company[];
-  activeCompanyId?: string;
+  workspaces: Workspace[];
+  activeWorkspaceId?: string;
   permissions: string[];
   features: string[];
   membershipRole: string;
@@ -35,4 +38,4 @@ export type Session = {
 export type Branding = { name: string; logoUrl?: string; primaryColor?: string; slug?: string };
 type BackendSession = components['schemas']['Session'];
 export type Tokens = BackendSession &
-  Required<Pick<BackendSession, 'accessToken' | 'refreshToken' | 'workspaceSlug'>>;
+  Required<Pick<BackendSession, 'accessToken' | 'refreshToken' | 'accountSlug'>>;

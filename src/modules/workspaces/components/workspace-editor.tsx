@@ -1,5 +1,5 @@
 'use client';
-import { updateCompany, createCompany } from '../services/workspaces.service';
+import { updateWorkspace, createWorkspace } from '../services/workspaces.service';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -8,46 +8,53 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogBody, DialogFooter, DialogClose } from '@/components/ui/dialog';
 import { Field, Input } from '@/components/ui/fields';
 import { Select } from '@/components/ui/select';
-import { companyHeaders, errorFields, errorMessage, type Company } from '@/api';
+import { workspaceHeaders, errorFields, errorMessage, type Workspace } from '@/api';
 import { useWorkspace } from '@/contexts/workspace';
-import { companySchema } from '../schemas/company-schema.schema';
+import { documentTypes, workspaceSchema, type WorkspaceForm } from '../schemas/workspace-schema.schema';
 
-export function CompanyEditor({
-  company,
+export function WorkspaceEditor({
+  workspace,
   onClose,
   onSave,
 }: {
-  company?: Company;
+  workspace?: Workspace;
   onClose: () => void;
   onSave: (id: string) => Promise<void>;
 }) {
-  const { company: active } = useWorkspace();
+  const { workspace: active, session: { user } } = useWorkspace();
   const [error, setError] = useState('');
-  const form = useForm({
-    resolver: zodResolver(companySchema),
+  const form = useForm<WorkspaceForm>({
+    resolver: zodResolver(workspaceSchema),
     defaultValues: {
-      legalName: company?.legalName ?? '',
-      tradeName: company?.tradeName ?? '',
+      legalName: workspace?.legalName ?? '',
+      tradeName: workspace?.tradeName ?? '',
+      documentType: workspace?.documentType ?? '',
+      documentNumber: workspace?.documentNumber ?? '',
       currency: 'BRL' as const,
-      timezone: company?.timezone ?? 'America/Sao_Paulo',
+      timezone: workspace?.timezone ?? 'America/Sao_Paulo',
     },
   });
   const submit = form.handleSubmit(async (values) => {
     setError('');
     try {
-      const headers = companyHeaders(active.id);
-      const payload = { ...values, tradeName: values.tradeName || null };
-      const response = company
-        ? await updateCompany<Company>(company.id, payload, {
+      const headers = workspaceHeaders(active.id);
+      const payload = {
+        ...values,
+        tradeName: values.tradeName || null,
+        documentType: values.documentType || null,
+        documentNumber: values.documentNumber || null,
+      };
+      const response = workspace
+        ? await updateWorkspace<Workspace>(workspace.id, payload, {
             headers,
           })
-        : await createCompany<Company>(payload, { headers });
-      toast.success(company ? 'Workspace atualizado.' : 'Workspace criado.');
+        : await createWorkspace<Workspace>(payload, { headers });
+      toast.success(workspace ? 'Workspace atualizado.' : 'Workspace criado.');
       await onSave(response.data.id);
     } catch (failure) {
       for (const [field, messages] of Object.entries(errorFields(failure))) {
-        if (Object.hasOwn(companySchema.shape, field) && messages[0])
-          form.setError(field as keyof typeof companySchema.shape, {
+        if (Object.hasOwn(workspaceSchema.shape, field) && messages[0])
+          form.setError(field as keyof typeof workspaceSchema.shape, {
             message: messages[0],
           });
       }
@@ -57,6 +64,8 @@ export function CompanyEditor({
   const fields = {
     legalName: 'Razão social',
     tradeName: 'Nome fantasia (opcional)',
+    documentType: 'Tipo de documento',
+    documentNumber: 'Documento',
     currency: 'Moeda',
     timezone: 'Fuso horário',
   } as const;
@@ -65,16 +74,28 @@ export function CompanyEditor({
       open
       onOpenChange={onClose}
       busy={form.formState.isSubmitting}
-      title={company ? 'Editar workspace' : 'Novo workspace'}
+      title={workspace ? 'Editar workspace' : 'Novo workspace'}
       description={
-        company
-          ? 'Atualize os dados da empresa selecionada.'
-          : 'Crie uma empresa separada, com equipe e dados próprios.'
+        workspace
+          ? 'Atualize os dados do workspace selecionado.'
+          : 'Crie um workspace com equipe e dados próprios.'
       }
       composed
     >
       <form className="contents" onSubmit={submit} noValidate>
         <DialogBody className="grid gap-5">
+          {!workspace && (
+            <Button type="button" variant="outline" onClick={() => {
+              form.setValue('legalName', user.legalName || user.fullName);
+              if (user.tradeName) form.setValue('tradeName', user.tradeName);
+              if (user.documentType && user.document && user.document.length <= 32) {
+                form.setValue('documentType', user.documentType);
+                form.setValue('documentNumber', user.document);
+              }
+            }}>
+              Usar meus dados cadastrais
+            </Button>
+          )}
           {(Object.keys(fields) as (keyof typeof fields)[]).map((name) => (
             <Field
               key={name}
@@ -87,11 +108,16 @@ export function CompanyEditor({
                   <Select {...props} value="BRL">
                     <option value="BRL">Real brasileiro (BRL)</option>
                   </Select>
+                ) : name === 'documentType' ? (
+                  <Select {...props} {...form.register(name)}>
+                    <option value="">Selecione (opcional)</option>
+                    {documentTypes.map((type) => <option key={type} value={type}>{type}</option>)}
+                  </Select>
                 ) : (
                   <Input
                     {...props}
 
-                    maxLength={name === 'timezone' ? 64 : 160}
+                    maxLength={name === 'timezone' ? 64 : name === 'documentNumber' ? 32 : 160}
                     {...form.register(name)}
                   />
                 )

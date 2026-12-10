@@ -1,13 +1,13 @@
 import { api } from '@/api';
 import type { AxiosRequestConfig } from 'axios';
-export function updateCompany<T = unknown>(id: string, data: unknown, config?: AxiosRequestConfig) {
-  return api.patch<T>('/companies/' + id, data, config);
+export function updateWorkspace<T = unknown>(id: string, data: unknown, config?: AxiosRequestConfig) {
+  return api.patch<T>('/workspaces/' + id, data, config);
 }
-export function archiveCompany(id: string) {
-  return api.delete<void>('/companies/' + id);
+export function deleteWorkspace(id: string) {
+  return api.delete<void>('/workspaces/' + id);
 }
-export function createCompany<T = unknown>(data?: unknown, config?: AxiosRequestConfig) {
-  return api.post<T>('/companies', data, config);
+export function createWorkspace<T = unknown>(data?: unknown, config?: AxiosRequestConfig) {
+  return api.post<T>('/workspaces', data, config);
 }
 export function createInvitation<T = unknown>(data?: unknown, config?: AxiosRequestConfig) {
   return api.post<T>('/invitations', data, config);

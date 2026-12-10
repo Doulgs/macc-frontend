@@ -1,4 +1,6 @@
 'use client';
+
+import { isDomainId } from "@/utils/domain-id";
 import Link from 'next/link';
 import { useState } from 'react';
 import {
@@ -29,7 +31,7 @@ import {
 } from '../components/dashboard-charts';
 import { delta } from '../utils/delta';
 import { CashAccounts } from '../components/cash-accounts';
-import { CompanyComparison } from '../components/company-comparison';
+import { WorkspaceComparison } from '../components/workspace-comparison';
 import { CashPanel } from '../components/cash-panel';
 
 export function DashboardScreen({
@@ -41,11 +43,11 @@ export function DashboardScreen({
   cashflow?: boolean;
   heading?: string;
 }) {
-  const { company, can, feature, session } = useWorkspace();
+  const { workspace, can, feature, session } = useWorkspace();
   const [comparison, setComparison] = useState(false);
-  const period = resolvePeriod(query, company.timezone);
+  const period = resolvePeriod(query, workspace.timezone);
   const accountId =
-    typeof query.accountId === 'string' && /^[a-f0-9-]{36}$/i.test(query.accountId)
+    typeof query.accountId === 'string' && isDomainId(query.accountId)
       ? query.accountId
       : undefined;
   const params = { ...period, ...(accountId ? { accountId } : {}) };
@@ -86,7 +88,7 @@ export function DashboardScreen({
           <>
             <div className="metric-value-row flex min-w-0 items-center gap-2 [&>strong]:text-[clamp(1.625rem,2cqi,1.875rem)] [&>strong]:leading-tight [&>strong]:font-semibold [&>strong]:tracking-[-.035em] [&>strong]:tabular-nums [&>strong]:break-words">
               <strong className="text-[clamp(1.625rem,2cqi,1.875rem)] leading-tight font-semibold tracking-[-.035em] tabular-nums break-words">
-                {money(data?.[key], company.currency)}
+                {money(data?.[key], workspace.currency)}
               </strong>
             </div>
             <small
@@ -128,7 +130,7 @@ export function DashboardScreen({
             {allowed && (
               <PeriodFilters
                 initial={period}
-                timezone={company.timezone}
+                timezone={workspace.timezone}
                 extra={financial ? { name: 'accountId', value: accountId ?? '' } : undefined}
               >
                 {financial
@@ -136,7 +138,7 @@ export function DashboardScreen({
                   : undefined}
               </PeriodFilters>
             )}
-            {!cashflow && session.companies.length > 1 && (
+            {!cashflow && session.workspaces.length > 1 && (
               <Button
                 variant="ghost"
                 onClick={() => setComparison(!comparison)}
@@ -157,7 +159,7 @@ export function DashboardScreen({
         </section>
       ) : (
         <>
-          {!cashflow && comparison && <CompanyComparison period={period} />}
+          {!cashflow && comparison && <WorkspaceComparison period={period} />}
           {!cashflow && !financial && (
             <MetricCard
               className="mb-5"
@@ -170,7 +172,7 @@ export function DashboardScreen({
                 <ErrorState error={summary.error} retry={() => void summary.refetch()} />
               ) : (
                 <p className="commercial-value text-3xl leading-tight font-semibold tracking-[-.035em] tabular-nums">
-                  {money(summary.data.confirmedSales, company.currency)}
+                  {money(summary.data.confirmedSales, workspace.currency)}
                 </p>
               )}
             </MetricCard>
@@ -200,10 +202,10 @@ export function DashboardScreen({
                         ) : (
                           <>
                             <strong className="text-[clamp(1.625rem,2cqi,1.875rem)] leading-tight font-semibold tracking-[-.035em] tabular-nums break-words">
-                              {money(data?.currentBalance, company.currency)}
+                              {money(data?.currentBalance, workspace.currency)}
                             </strong>
                             <small className="text-xs leading-5 text-muted-foreground">
-                              Saldo consolidado · {company.currency}
+                              Saldo consolidado · {workspace.currency}
                             </small>
                           </>
                         )}
@@ -239,7 +241,7 @@ export function DashboardScreen({
                           ) : (
                             <>
                               <strong className="text-[clamp(1.625rem,2cqi,1.875rem)] leading-tight font-semibold tracking-[-.035em] tabular-nums break-words">
-                                {money(data?.[key], company.currency)}
+                                {money(data?.[key], workspace.currency)}
                               </strong>
                               <small className="text-xs leading-5 text-muted-foreground">
                                 {overdue

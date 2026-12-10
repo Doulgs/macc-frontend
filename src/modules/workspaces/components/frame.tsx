@@ -2,7 +2,7 @@
 import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/dialog';
 import { SearchInput } from '@/components/ui/search-input';
-import { type Company } from '@/api';
+import { type Workspace } from '@/api';
 import { BrandMark, useBranding } from '@/modules/branding';
 import { usePreferences } from '@/stores/preferences.store';
 import { cn } from '@/utils';
@@ -16,17 +16,17 @@ import { subscribeCompactViewport } from '../utils/subscribe-compact-viewport';
 import { compactViewport } from '../constants/workspace-shell.constants';
 import { visibleNavigation } from '../utils/visible-navigation';
 import { NotificationsPopover } from '@/modules/notifications';
-import { CompanySwitcher } from './company-switcher';
+import { WorkspaceSwitcher } from './workspace-switcher';
 import { NavigationModule } from './navigation-module';
 import { AccountMenu } from './account-menu';
 
 export function Frame({
   children,
-  company,
+  workspace,
   logout,
 }: {
   children: React.ReactNode;
-  company: Company;
+  workspace: Workspace;
   logout: () => Promise<void>;
 }) {
   const pathname = usePathname();
@@ -153,7 +153,7 @@ export function Frame({
             </Sheet.Close>
           )}
         </div>
-        {!compact && <CompanySwitcher company={company} />}
+        {!compact && <WorkspaceSwitcher workspace={workspace} />}
         <nav
           className="navigation grid min-h-0 flex-1 content-start gap-6 overflow-y-auto px-0.5"
           aria-label="Navegação principal"

@@ -14,7 +14,7 @@ export function WorkflowsScreen() {
   const workflows = useScopedQuery<Workflow[]>('/workflows', undefined, {
     enabled: allowed,
   });
-  const [selection, setSelection] = useState<{ company: string; id: string }>();
+  const [selection, setSelection] = useState<{ workspace: string; id: string }>();
   if (!allowed)
     return (
       <EmptyState
@@ -26,7 +26,7 @@ export function WorkflowsScreen() {
   if (workflows.isError)
     return <ErrorState error={workflows.error} retry={() => void workflows.refetch()} />;
   const selected =
-    selection?.company === workspace.company.id ? selection.id : workflows.data[0]?.id;
+    selection?.workspace === workspace.workspace.id ? selection.id : workflows.data[0]?.id;
   const initial = workflows.data.find((flow) => flow.id === selected);
   const creating = selected === 'new';
   return (
@@ -36,7 +36,7 @@ export function WorkflowsScreen() {
         title="Automações"
         actions={
           workspace.can('workflows.write') && (
-            <Button onClick={() => setSelection({ company: workspace.company.id, id: 'new' })}>
+            <Button onClick={() => setSelection({ workspace: workspace.workspace.id, id: 'new' })}>
               <Plus size={17} /> Novo fluxo
             </Button>
           )
@@ -49,7 +49,7 @@ export function WorkflowsScreen() {
               key={flow.id}
               variant={flow.id === selected ? 'primary' : 'outline'}
               aria-current={flow.id === selected ? 'page' : undefined}
-              onClick={() => setSelection({ company: workspace.company.id, id: flow.id })}
+              onClick={() => setSelection({ workspace: workspace.workspace.id, id: flow.id })}
             >
               {flow.name} <ChevronRight size={14} />
             </Button>
@@ -58,9 +58,9 @@ export function WorkflowsScreen() {
       )}
       {creating || initial ? (
         <Editor
-          key={workspace.company.id + ':' + selected}
+          key={workspace.workspace.id + ':' + selected}
           initial={initial}
-          onCreated={(id) => setSelection({ company: workspace.company.id, id })}
+          onCreated={(id) => setSelection({ workspace: workspace.workspace.id, id })}
         />
       ) : (
         <EmptyState

@@ -7,7 +7,7 @@ import { BellRing, Check } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/feedback';
-import { companyHeaders, errorMessage } from '@/api';
+import { workspaceHeaders, errorMessage } from '@/api';
 import { useRefreshWorkspace, useScopedQuery, useWorkspace } from '@/contexts/workspace';
 
 type Notice = {
@@ -24,12 +24,12 @@ const subjects: Record<string, string> = {
 };
 
 export function NotificationsList() {
-  const { company } = useWorkspace();
+  const { workspace } = useWorkspace();
   const refresh = useRefreshWorkspace();
   const notices = useScopedQuery<Notice[]>('/notifications');
   const read = useMutation({
     mutationFn: (id: string) =>
-      markNotificationRead(id, {}, { headers: companyHeaders(company.id) }),
+      markNotificationRead(id, {}, { headers: workspaceHeaders(workspace.id) }),
     onSuccess: refresh,
     onError: (error) => toast.error(errorMessage(error)),
   });
@@ -63,7 +63,7 @@ export function NotificationsList() {
                         {new Intl.DateTimeFormat('pt-BR', {
                           dateStyle: 'short',
                           timeStyle: 'short',
-                          timeZone: company.timezone,
+                          timeZone: workspace.timezone,
                         }).format(new Date(notice.createdAt))}
                       </p>
                     </div>

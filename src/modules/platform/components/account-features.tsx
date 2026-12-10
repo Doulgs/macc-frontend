@@ -45,7 +45,7 @@ export function AccountFeatures({
   async function updateFeature(feature: Feature, event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    const companyLimit = data.get('companyLimit');
+    const workspaceLimit = data.get('workspaceLimit');
     const seatLimit = data.get('seatLimit');
     setBusy(true);
     try {
@@ -54,7 +54,7 @@ export function AccountFeatures({
         feature.featureKey,
         {
           enabled: data.get('enabled') === 'on',
-          companyLimit: companyLimit ? Number(companyLimit) : null,
+          workspaceLimit: workspaceLimit ? Number(workspaceLimit) : null,
           seatLimit: seatLimit ? Number(seatLimit) : null,
         },
         grantConfig(grant),
@@ -107,16 +107,16 @@ export function AccountFeatures({
                         <input type="checkbox" name="enabled" defaultChecked={feature.enabled} />{' '}
                         {labels[feature.featureKey] ?? feature.featureKey}
                       </label>
-                      {feature.featureKey === 'MULTI_COMPANY' && (
+                      {feature.featureKey === 'MULTI_WORKSPACE' && (
                         <div className="flex flex-wrap items-end gap-2 [&_label]:flex-[1_1_160px]">
                           <label>
                             Máximo de empresas
                             <Input
                               type="number"
-                              name="companyLimit"
+                              name="workspaceLimit"
                               min={1}
                               max={10000}
-                              defaultValue={feature.limits.maxCompanies}
+                              defaultValue={feature.limits.maxWorkspaces}
                               placeholder="Sem limite"
                             />
                           </label>

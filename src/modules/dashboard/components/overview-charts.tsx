@@ -58,15 +58,15 @@ export function OverviewAccountCharts({
   accountsError?: unknown;
   children: (charts: { area: ReactNode; radar: ReactNode }) => ReactNode;
 }) {
-  const { company, session } = useWorkspace();
+  const { workspace, session } = useWorkspace();
   const gradient = useId().replaceAll(':', '');
   const cash = useScopedQuery<CashRow[]>('/dashboard/cashflow', params);
   const results = useQueries({
     queries: (accounts ?? []).map((account) => {
       const scopedParams = { ...params, accountId: account.id };
       return {
-        queryKey: ['scope', session.account.id, company.id, '/dashboard/cashflow', scopedParams],
-        queryFn: getScoped<CashRow[]>('/dashboard/cashflow', company.id, scopedParams),
+        queryKey: ['scope', session.account.id, workspace.id, '/dashboard/cashflow', scopedParams],
+        queryFn: getScoped<CashRow[]>('/dashboard/cashflow', workspace.id, scopedParams),
       };
     }),
   });
@@ -91,7 +91,7 @@ export function OverviewAccountCharts({
   const compactMoney = (value: number) =>
     new Intl.NumberFormat('pt-BR', {
       style: 'currency',
-      currency: company.currency,
+      currency: workspace.currency,
       notation: 'compact',
       maximumFractionDigits: 0,
     }).format(value);
@@ -157,7 +157,7 @@ export function OverviewAccountCharts({
               <Tooltip
                 contentStyle={tooltipStyle}
                 labelFormatter={(value) => dateLabel(String(value))}
-                formatter={(value, name) => [money(value, company.currency), name]}
+                formatter={(value, name) => [money(value, workspace.currency), name]}
                 cursor={{
                   stroke: 'var(--muted-foreground)',
                   strokeDasharray: '3 4',
@@ -192,8 +192,8 @@ export function OverviewAccountCharts({
             columns={['Data', 'Receitas', 'Despesas']}
             rows={rows.map((row) => [
               dateLabel(row.date),
-              money(row.income, company.currency),
-              money(row.expense, company.currency),
+              money(row.income, workspace.currency),
+              money(row.expense, workspace.currency),
             ])}
           />
         </>
@@ -245,7 +245,7 @@ export function OverviewAccountCharts({
               <PolarRadiusAxis axisLine={false} tick={false} />
               <Tooltip
                 contentStyle={tooltipStyle}
-                formatter={(value, name) => [money(value, company.currency), name]}
+                formatter={(value, name) => [money(value, workspace.currency), name]}
               />
               <Radar
                 dataKey="income"
@@ -276,8 +276,8 @@ export function OverviewAccountCharts({
             columns={['Conta', 'Receitas', 'Despesas']}
             rows={radar.map((row) => [
               row.fullName,
-              money(row.income, company.currency),
-              money(row.expense, company.currency),
+              money(row.income, workspace.currency),
+              money(row.expense, workspace.currency),
             ])}
           />
         </>
@@ -292,7 +292,7 @@ export function OverviewExpensePie({
 }: {
   categories: { categoryId?: string; name: string; expense: string }[];
 }) {
-  const { company } = useWorkspace();
+  const { workspace } = useWorkspace();
   const [selected, setSelected] = useState<string | null>(null);
   const sorted = categories
     .filter((item) => new Decimal(item.expense).gt(0))
@@ -323,13 +323,13 @@ export function OverviewExpensePie({
       <div
         className="overview-pie-canvas h-[230px] w-full min-w-0"
         role="group"
-        aria-label={`Pizza de despesas por categoria. Total: ${money(total.toString(), company.currency)}. Clique em uma fatia para destacar.`}
+        aria-label={`Pizza de despesas por categoria. Total: ${money(total.toString(), workspace.currency)}. Clique em uma fatia para destacar.`}
       >
         <ResponsiveContainer width="100%" height="100%" minWidth={0}>
           <PieChart accessibilityLayer>
             <Tooltip
               contentStyle={tooltipStyle}
-              formatter={(value) => money(value, company.currency)}
+              formatter={(value) => money(value, workspace.currency)}
             />
             <Pie
               data={data}
@@ -382,7 +382,7 @@ export function OverviewExpensePie({
                 aria-hidden="true"
               />
               <span className="min-w-0 flex-1 break-words text-muted-foreground">{item.name}</span>
-              <span className="shrink-0 tabular-nums">{money(item.expense, company.currency)}</span>
+              <span className="shrink-0 tabular-nums">{money(item.expense, workspace.currency)}</span>
             </button>
           </li>
         ))}
@@ -390,7 +390,7 @@ export function OverviewExpensePie({
       {sorted.length > 6 && (
         <ChartData
           columns={['Categoria', 'Despesas']}
-          rows={sorted.map((item) => [item.name, money(item.expense, company.currency)])}
+          rows={sorted.map((item) => [item.name, money(item.expense, workspace.currency)])}
         />
       )}
       <div
@@ -398,7 +398,7 @@ export function OverviewExpensePie({
         aria-live="polite"
       >
         <span>{active?.name ?? 'Total de despesas'}</span>
-        <strong>{money(active?.value ?? total.toString(), company.currency)}</strong>
+        <strong>{money(active?.value ?? total.toString(), workspace.currency)}</strong>
       </div>
     </>
   );
@@ -409,7 +409,7 @@ export function OverviewUserRadar({
 }: {
   params: { startDate: string; endDate: string; accountId?: string };
 }) {
-  const { company } = useWorkspace();
+  const { workspace } = useWorkspace();
   const result = useScopedQuery<
     {
       userId: string | null;
@@ -474,7 +474,7 @@ export function OverviewUserRadar({
                 labelFormatter={(value) =>
                   rows.find((row) => row.name === value)?.fullName ?? String(value)
                 }
-                formatter={(value, name) => [money(value, company.currency), name]}
+                formatter={(value, name) => [money(value, workspace.currency), name]}
               />
               <Radar
                 dataKey="income"
@@ -507,8 +507,8 @@ export function OverviewUserRadar({
             columns={['Responsável', 'Receitas', 'Despesas']}
             rows={rows.map((row) => [
               row.fullName,
-              money(row.income, company.currency),
-              money(row.expense, company.currency),
+              money(row.income, workspace.currency),
+              money(row.expense, workspace.currency),
             ])}
           />
         </>

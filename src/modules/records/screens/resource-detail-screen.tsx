@@ -1,4 +1,6 @@
 'use client';
+
+import { isDomainId } from "@/utils/domain-id";
 import { ModalPresence } from '@/components/ui/dialog';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -29,9 +31,9 @@ import { BudgetBreakdown } from '../components/budget-breakdown';
 
 export function ResourceDetailScreen({ resource, id }: { resource: string; id: string }) {
   const spec = resources[resource];
-  const { can, company, feature } = useWorkspace();
+  const { can, workspace, feature } = useWorkspace();
   const [editor, setEditor] = useState<Editor>();
-  const valid = /^[0-9a-f-]{36}$/i.test(id);
+  const valid = isDomainId(id);
   const requiredFeature =
     spec.group === 'Comercial' ? 'SALES' : resource === 'budgets' ? 'BUDGETS' : 'FINANCIAL_CORE';
   const permitted = can(spec.read) && feature(requiredFeature);
@@ -103,9 +105,9 @@ export function ResourceDetailScreen({ resource, id }: { resource: string; id: s
                   <dt>{field.label}</dt>
                   <dd>
                     {field.type === 'money'
-                      ? money(value, company.currency)
+                      ? money(value, workspace.currency)
                       : field.type === 'date'
-                        ? dateLabel(value, company.timezone)
+                        ? dateLabel(value, workspace.timezone)
                         : String(labels[String(value)] ?? value ?? '—')}
                   </dd>
                 </div>

@@ -38,7 +38,7 @@ export function ResourceScreen({
   heading?: string;
 }) {
   const spec = resources[resource];
-  const { company, can, feature } = useWorkspace();
+  const { workspace, can, feature } = useWorkspace();
   const router = useRouter();
   const pathname = usePathname();
   const [filters, setFilters] = useState(() => parseFilters(queryFilters, spec));
@@ -325,7 +325,7 @@ export function ResourceScreen({
       <ModalPresence>
         {editor && (
           <ResourceForm
-            key={company.id + editor.path + editor.title}
+            key={workspace.id + editor.path + editor.title}
             {...editor}
             onClose={() => setEditor(undefined)}
           />

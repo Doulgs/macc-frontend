@@ -7,18 +7,18 @@ import { money } from '@/utils';
 import { useWorkspace } from '@/contexts/workspace';
 import { type Summary } from '../types/dashboard-screen.types';
 
-export function CompanyComparison({ period }: { period: { startDate: string; endDate: string } }) {
+export function WorkspaceComparison({ period }: { period: { startDate: string; endDate: string } }) {
   const { session } = useWorkspace();
   const results = useQueries({
-    queries: session.companies.map((company) => ({
+    queries: session.workspaces.map((workspace) => ({
       queryKey: scopedQueryKey(
         session.account.id,
-        company.id,
+        workspace.id,
         session.user.id,
         '/dashboard/summary',
         period,
       ),
-      queryFn: getScoped<Summary>('/dashboard/summary', company.id, period),
+      queryFn: getScoped<Summary>('/dashboard/summary', workspace.id, period),
     })),
   });
   return (
@@ -42,7 +42,7 @@ export function CompanyComparison({ period }: { period: { startDate: string; end
           </thead>
           <tbody>
             {results.map((result, index) => {
-              const company = session.companies[index];
+              const workspace = session.workspaces[index];
               const entry = result.data;
               const amounts = [
                 ['Saldo', entry?.currentBalance],
@@ -52,11 +52,11 @@ export function CompanyComparison({ period }: { period: { startDate: string; end
                 ['Vendas confirmadas', entry?.confirmedSales],
               ];
               return (
-                <List.Item asChild key={company.id}>
-                  <tr key={company.id}>
+                <List.Item asChild key={workspace.id}>
+                  <tr key={workspace.id}>
                     <td data-label="Empresa">
-                      {company.tradeName || company.legalName}
-                      <small>{company.currency}</small>
+                      {workspace.tradeName || workspace.legalName}
+                      <small>{workspace.currency}</small>
                     </td>
                     {result.isPending || result.isError ? (
                       <td colSpan={5} data-label="Situação">
@@ -65,7 +65,7 @@ export function CompanyComparison({ period }: { period: { startDate: string; end
                     ) : (
                       amounts.map(([label, amount]) => (
                         <td key={label} data-label={label}>
-                          {money(amount, company.currency)}
+                          {money(amount, workspace.currency)}
                         </td>
                       ))
                     )}

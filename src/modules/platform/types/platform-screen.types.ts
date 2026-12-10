@@ -27,5 +27,5 @@ export type Account = {
 export type Feature = {
   featureKey: string;
   enabled: boolean;
-  limits: { maxCompanies?: number; maxSeats?: number };
+  limits: { maxWorkspaces?: number; maxSeats?: number };
 };

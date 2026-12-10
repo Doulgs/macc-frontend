@@ -23,7 +23,7 @@ export function AccountMenu({
   initials: string;
   logout: () => Promise<void>;
 }) {
-  const { session, company } = useWorkspace();
+  const { session, workspace } = useWorkspace();
   const [themeOpen, setThemeOpen] = useState(false);
   const themeOptionsId = useId();
   const theme = usePreferences((state) => state.theme);
@@ -52,7 +52,7 @@ export function AccountMenu({
         />
         <span className="hidden min-w-0 text-right sm:grid">
           <span className="max-w-48 truncate text-xs leading-4 text-sidebar-muted">
-            {company.tradeName || company.legalName}
+            {workspace.tradeName || workspace.legalName}
           </span>
           <strong className="max-w-48 truncate text-sm leading-5">{session.user.fullName}</strong>
         </span>

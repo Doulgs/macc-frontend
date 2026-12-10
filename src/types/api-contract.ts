@@ -468,16 +468,16 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/companies": {
+    "/api/v1/workspaces": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["companies"];
+        get: operations["workspaces"];
         put?: never;
-        post: operations["createCompany"];
+        post: operations["createWorkspace"];
         delete?: never;
         options?: never;
         head?: never;
@@ -868,7 +868,7 @@ export interface paths {
         patch: operations["patchCustomer"];
         trace?: never;
     };
-    "/api/v1/companies/{id}": {
+    "/api/v1/workspaces/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -878,10 +878,10 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["archiveCompany"];
+        delete: operations["archiveWorkspace"];
         options?: never;
         head?: never;
-        patch: operations["patchCompany"];
+        patch: operations["patchWorkspace"];
         trace?: never;
     };
     "/api/v1/catalog-items/{id}": {
@@ -1060,6 +1060,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["updateProfile"];
+        trace?: never;
+    };
     "/api/v1/auth/me": {
         parameters: {
             query?: never;
@@ -1083,7 +1099,7 @@ export interface components {
         FeatureInput: {
             enabled: boolean;
             /** Format: int32 */
-            companyLimit?: number;
+            workspaceLimit?: number;
             /** Format: int32 */
             seatLimit?: number;
         };
@@ -1115,7 +1131,6 @@ export interface components {
             edges?: components["schemas"]["Edge"][];
         };
         View: {
-            /** Format: uuid */
             id?: string;
             name?: string;
             status?: string;
@@ -1128,21 +1143,16 @@ export interface components {
             updatedAt?: string;
         };
         Transfer: {
-            /** Format: uuid */
             sourceAccountId: string;
-            /** Format: uuid */
             destinationAccountId: string;
             amount: string;
             /** Format: date */
             effectiveDate: string;
             description?: string;
-            /** Format: uuid */
-            companyId?: string;
+            workspaceId?: string;
         };
         Entry: {
-            /** Format: uuid */
             financialAccountId: string;
-            /** Format: uuid */
             categoryId?: string;
             type: string;
             description: string;
@@ -1151,8 +1161,7 @@ export interface components {
             /** Format: date */
             effectiveDate: string;
             status?: string;
-            /** Format: uuid */
-            companyId?: string;
+            workspaceId?: string;
         };
         Reverse: {
             reason?: string;
@@ -1160,7 +1169,6 @@ export interface components {
             effectiveDate?: string;
         };
         Item: {
-            /** Format: uuid */
             catalogItemId?: string;
             description?: string;
             quantity: string;
@@ -1168,7 +1176,6 @@ export interface components {
             discountAmount?: string;
         };
         Sale: {
-            /** Format: uuid */
             customerId: string;
             items: components["schemas"]["Item"][];
             /** Format: int32 */
@@ -1180,8 +1187,7 @@ export interface components {
             taxTotal?: string;
             /** Format: int32 */
             version?: number;
-            /** Format: uuid */
-            companyId?: string;
+            workspaceId?: string;
         };
         Command: {
             /** Format: int32 */
@@ -1189,26 +1195,21 @@ export interface components {
             reason?: string;
         };
         Payment: {
-            /** Format: uuid */
             financialAccountId: string;
             amount: string;
             paidAt?: string;
-            /** Format: uuid */
-            companyId?: string;
+            workspaceId?: string;
         };
         Obligation: {
             supplierName?: string;
-            /** Format: uuid */
             customerId?: string;
             description: string;
             originalAmount?: string;
             amount?: string;
             /** Format: date */
             dueDate: string;
-            /** Format: uuid */
             categoryId?: string;
-            /** Format: uuid */
-            companyId?: string;
+            workspaceId?: string;
         };
         BrandInput: {
             name: string;
@@ -1229,7 +1230,7 @@ export interface components {
             expiresIn?: number;
         };
         Accept: {
-            workspaceSlug: string;
+            accountSlug: string;
             token: string;
             fullName?: string;
             password: string;
@@ -1239,24 +1240,20 @@ export interface components {
             refreshToken?: string;
             /** Format: int32 */
             expiresIn?: number;
-            workspaceSlug?: string;
-            /** Format: uuid */
-            activeCompanyId?: string;
+            accountSlug?: string;
+            activeWorkspaceId?: string;
         };
         Invite: {
             /** Format: email */
             email: string;
-            /** Format: uuid */
-            companyId: string;
+            workspaceId: string;
             role: string;
         };
         Category: {
             name: string;
             kind: string;
-            /** Format: uuid */
             parentId?: string;
-            /** Format: uuid */
-            companyId?: string;
+            workspaceId?: string;
         };
         Account: {
             name: string;
@@ -1266,8 +1263,7 @@ export interface components {
             initialBalance?: string;
             /** Format: date */
             openingDate?: string;
-            /** Format: uuid */
-            companyId?: string;
+            workspaceId?: string;
         };
         ExportInput: {
             report: string;
@@ -1275,7 +1271,6 @@ export interface components {
             startDate?: string;
             /** Format: date */
             endDate?: string;
-            /** Format: uuid */
             accountId?: string;
         };
         Customer: {
@@ -1287,13 +1282,34 @@ export interface components {
             phone?: string;
             address?: string;
             status?: string;
-            /** Format: uuid */
-            companyId?: string;
+            workspaceId?: string;
         };
-        CompanyInput: {
+        ProfilePatch: {
+            displayName?: string;
+            legalName?: string;
+            tradeName?: string;
+            personType?: string;
+            document?: string;
+            documentCountry?: string;
+            birthDate?: string;
+            phoneNumber?: string;
+            phoneCountryCode?: string;
+            country?: string;
+            state?: string;
+            city?: string;
+            postalCode?: string;
+            street?: string;
+            streetNumber?: string;
+            neighborhood?: string;
+            addressComplement?: string;
+            documentType?: components["schemas"]["DocumentType"];
+        };
+        /** @enum {string} */
+        DocumentType: "CPF" | "CNPJ" | "PASSPORT" | "RG" | "NATIONAL_ID" | "TAX_ID" | "DRIVER_LICENSE" | "OTHER";
+        WorkspaceInput: {
             legalName: string;
             tradeName?: string;
-            documentType?: string;
+            documentType?: components["schemas"]["DocumentType"];
             documentNumber?: string;
             currency?: string;
             timezone?: string;
@@ -1306,11 +1322,9 @@ export interface components {
             basePrice: string;
             currency?: string;
             status?: string;
-            /** Format: uuid */
-            companyId?: string;
+            workspaceId?: string;
         };
         Line: {
-            /** Format: uuid */
             categoryId: string;
             limitAmount: string;
             alertPercentage?: string;
@@ -1325,20 +1339,19 @@ export interface components {
             /** Format: int32 */
             version?: number;
             lines: components["schemas"]["Line"][];
-            /** Format: uuid */
-            companyId?: string;
+            workspaceId?: string;
         };
         Verify: {
-            workspaceSlug: string;
+            accountSlug: string;
             token: string;
         };
         Reset: {
-            workspaceSlug: string;
+            accountSlug: string;
             token: string;
             password: string;
         };
         EmailAction: {
-            workspaceSlug: string;
+            accountSlug: string;
             /** Format: email */
             email: string;
         };
@@ -1347,10 +1360,10 @@ export interface components {
             /** Format: email */
             email: string;
             password: string;
-            company: components["schemas"]["CompanyInput"];
+            workspace: components["schemas"]["WorkspaceInput"];
         };
         Refresh: {
-            workspaceSlug: string;
+            accountSlug: string;
             refreshToken: string;
         };
         Logout: {
@@ -1359,26 +1372,22 @@ export interface components {
         LoginAccountChoice: {
             selectionToken: string;
             accounts: {
-                /** Format: uuid */
                 id: string;
                 name: string;
             }[];
         };
         SelectAccount: {
             selectionToken: string;
-            /** Format: uuid */
             accountId: string;
         };
         Login: {
-            workspaceSlug?: string;
+            accountSlug?: string;
             /** Format: email */
             email: string;
             password: string;
         };
         EntryPatch: {
-            /** Format: uuid */
             financialAccountId?: string;
-            /** Format: uuid */
             categoryId?: string;
             description?: string;
             amount?: string;
@@ -1388,12 +1397,10 @@ export interface components {
         };
         ObligationPatch: {
             supplierName?: string;
-            /** Format: uuid */
             customerId?: string;
             description?: string;
             /** Format: date */
             dueDate?: string;
-            /** Format: uuid */
             categoryId?: string;
         };
         AccountInput: {
@@ -1406,7 +1413,6 @@ export interface components {
         CategoryPatch: {
             name?: string;
             kind?: string;
-            /** Format: uuid */
             parentId?: string;
             status?: string;
         };
@@ -1416,22 +1422,20 @@ export interface components {
             institution?: string;
             status?: string;
         };
-        CompanyPatch: {
+        WorkspacePatch: {
             legalName?: string;
             tradeName?: string;
-            documentType?: string;
+            documentType?: components["schemas"]["DocumentType"];
             documentNumber?: string;
             currency?: string;
             timezone?: string;
         };
         Run: {
-            /** Format: uuid */
             id?: string;
             /** Format: int32 */
             version?: number;
             status?: string;
             triggerKind?: string;
-            /** Format: uuid */
             sourceId?: string;
             /** Format: date-time */
             startedAt?: string;
@@ -1442,7 +1446,6 @@ export interface components {
             attempts?: number;
         };
         Notice: {
-            /** Format: uuid */
             id?: string;
             type?: string;
             payload?: unknown;
@@ -1493,8 +1496,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path?: never;
             cookie?: never;
@@ -1516,8 +1519,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path?: never;
             cookie?: never;
@@ -1543,8 +1546,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path: {
                 id: string;
@@ -1568,8 +1571,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path: {
                 id: string;
@@ -1605,8 +1608,8 @@ export interface operations {
                 kind?: string;
             };
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path?: never;
             cookie?: never;
@@ -1629,8 +1632,8 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": string;
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path?: never;
             cookie?: never;
@@ -1668,8 +1671,8 @@ export interface operations {
                 kind?: string;
             };
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path?: never;
             cookie?: never;
@@ -1692,8 +1695,8 @@ export interface operations {
             query?: never;
             header?: {
                 "Idempotency-Key"?: string;
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path?: never;
             cookie?: never;
@@ -1720,8 +1723,8 @@ export interface operations {
             query?: never;
             header?: {
                 "Idempotency-Key"?: string;
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path: {
                 id: string;
@@ -1759,8 +1762,8 @@ export interface operations {
                 kind?: string;
             };
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path?: never;
             cookie?: never;
@@ -1782,8 +1785,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path?: never;
             cookie?: never;
@@ -1810,8 +1813,8 @@ export interface operations {
             query?: never;
             header?: {
                 "Idempotency-Key"?: string;
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path: {
                 id: string;
@@ -1841,8 +1844,8 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": string;
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path: {
                 id: string;
@@ -1871,8 +1874,8 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": string;
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path: {
                 id: string;
@@ -1900,8 +1903,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path: {
                 id: string;
@@ -1925,8 +1928,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path: {
                 id: string;
@@ -1962,8 +1965,8 @@ export interface operations {
                 kind?: string;
             };
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path?: never;
             cookie?: never;
@@ -1985,8 +1988,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path?: never;
             cookie?: never;
@@ -2024,8 +2027,8 @@ export interface operations {
                 kind?: string;
             };
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path?: never;
             cookie?: never;
@@ -2047,8 +2050,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path?: never;
             cookie?: never;
@@ -2224,8 +2227,8 @@ export interface operations {
             query?: never;
             header?: {
                 "Idempotency-Key"?: string;
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path: {
                 id: string;
@@ -2253,8 +2256,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path: {
                 id: string;
@@ -2300,8 +2303,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path?: never;
             cookie?: never;
@@ -2332,8 +2335,8 @@ export interface operations {
                 size?: number;
             };
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path?: never;
             cookie?: never;
@@ -2355,8 +2358,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path?: never;
             cookie?: never;
@@ -2396,8 +2399,8 @@ export interface operations {
                 kind?: string;
             };
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path?: never;
             cookie?: never;
@@ -2419,8 +2422,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path?: never;
             cookie?: never;
@@ -2458,8 +2461,8 @@ export interface operations {
                 kind?: string;
             };
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path?: never;
             cookie?: never;
@@ -2481,8 +2484,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path?: never;
             cookie?: never;
@@ -2520,8 +2523,8 @@ export interface operations {
                 kind?: string;
             };
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path?: never;
             cookie?: never;
@@ -2543,8 +2546,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path?: never;
             cookie?: never;
@@ -2570,8 +2573,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path?: never;
             cookie?: never;
@@ -2606,8 +2609,8 @@ export interface operations {
                 kind?: string;
             };
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path?: never;
             cookie?: never;
@@ -2629,8 +2632,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path?: never;
             cookie?: never;
@@ -2652,7 +2655,7 @@ export interface operations {
             };
         };
     };
-    companies: {
+    workspaces: {
         parameters: {
             query?: {
                 page?: number;
@@ -2675,7 +2678,7 @@ export interface operations {
             };
         };
     };
-    createCompany: {
+    createWorkspace: {
         parameters: {
             query?: never;
             header?: never;
@@ -2684,7 +2687,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CompanyInput"];
+                "application/json": components["schemas"]["WorkspaceInput"];
             };
         };
         responses: {
@@ -2714,8 +2717,8 @@ export interface operations {
                 kind?: string;
             };
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path?: never;
             cookie?: never;
@@ -2737,8 +2740,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path?: never;
             cookie?: never;
@@ -2772,8 +2775,8 @@ export interface operations {
                 sort?: string;
             };
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path?: never;
             cookie?: never;
@@ -2795,8 +2798,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path?: never;
             cookie?: never;
@@ -2822,8 +2825,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path: {
                 id: string;
@@ -3067,8 +3070,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path: {
                 id: string;
@@ -3092,8 +3095,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path: {
                 id: string;
@@ -3121,8 +3124,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path: {
                 id: string;
@@ -3146,8 +3149,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path: {
                 id: string;
@@ -3175,8 +3178,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path: {
                 id: string;
@@ -3200,8 +3203,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path: {
                 id: string;
@@ -3229,8 +3232,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path: {
                 id: string;
@@ -3254,8 +3257,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path: {
                 id: string;
@@ -3283,8 +3286,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path: {
                 id: string;
@@ -3308,8 +3311,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path: {
                 id: string;
@@ -3393,8 +3396,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path: {
                 id: string;
@@ -3424,8 +3427,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path: {
                 id: string;
@@ -3449,8 +3452,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path: {
                 id: string;
@@ -3478,8 +3481,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path: {
                 id: string;
@@ -3503,8 +3506,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path: {
                 id: string;
@@ -3532,8 +3535,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path: {
                 id: string;
@@ -3557,8 +3560,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path: {
                 id: string;
@@ -3586,8 +3589,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path: {
                 id: string;
@@ -3611,8 +3614,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path: {
                 id: string;
@@ -3636,7 +3639,7 @@ export interface operations {
             };
         };
     };
-    archiveCompany: {
+    archiveWorkspace: {
         parameters: {
             query?: never;
             header?: never;
@@ -3670,7 +3673,7 @@ export interface operations {
             };
         };
     };
-    patchCompany: {
+    patchWorkspace: {
         parameters: {
             query?: never;
             header?: never;
@@ -3681,7 +3684,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CompanyPatch"];
+                "application/json": components["schemas"]["WorkspacePatch"];
             };
         };
         responses: {
@@ -3702,8 +3705,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path: {
                 id: string;
@@ -3727,8 +3730,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path: {
                 id: string;
@@ -3756,8 +3759,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path: {
                 id: string;
@@ -3781,8 +3784,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path: {
                 id: string;
@@ -3810,8 +3813,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path: {
                 id: string;
@@ -3839,8 +3842,8 @@ export interface operations {
                 accountId?: string;
             };
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path: {
                 kind: string;
@@ -3932,8 +3935,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path?: never;
             cookie?: never;
@@ -3958,8 +3961,8 @@ export interface operations {
                 size?: number;
             };
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path?: never;
             cookie?: never;
@@ -3981,8 +3984,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path: {
                 id: string;
@@ -4010,8 +4013,8 @@ export interface operations {
                 accountId?: string;
             };
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path: {
                 kind: string;
@@ -4031,12 +4034,43 @@ export interface operations {
             };
         };
     };
+    updateProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfilePatch"];
+            };
+        };
+        responses: {
+            /** @description Perfil global atualizado */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Dados inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     me: {
         parameters: {
             query?: never;
             header?: {
-                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona a empresa padrão autorizada. */
-                "X-Company-Id"?: string;
+                /** @description Workspace da operação. A API valida o vínculo ativo; sem o cabeçalho, seleciona o workspace padrão autorizado. */
+                "X-Workspace-Id"?: string;
             };
             path?: never;
             cookie?: never;

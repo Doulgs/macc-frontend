@@ -1,4 +1,6 @@
 'use client';
+
+import { isDomainId } from "@/utils/domain-id";
 import { submitAuthentication } from '../services/auth.service';
 import Image from 'next/image';
 import hourTechBackground from '../../../../public/brand/auth-background.webp';
@@ -30,9 +32,9 @@ import { createAuthSchema } from '../schemas/auth.schema';
 import { AuthLanding } from '../components/auth-landing';
 
 const fieldIcons = {
-  workspaceSlug: Building2,
+  accountSlug: Building2,
   fullName: UserRound,
-  companyName: Building2,
+  workspaceName: Building2,
   email: Mail,
   password: LockKeyhole,
   confirmation: LockKeyhole,
@@ -41,8 +43,8 @@ const fieldIcons = {
 type AccountChoice = { id: string; name: string };
 type AuthResponse = {
   authenticated?: boolean;
-  workspaceSlug?: string;
-  activeCompanyId?: string;
+  accountSlug?: string;
+  activeWorkspaceId?: string;
   selectionToken?: string;
   accounts?: AccountChoice[];
 };
@@ -74,13 +76,13 @@ export function AuthScreen({
   const configuration = modes[mode];
   const landing = mode === 'login' || mode === 'register';
   const resend = mode === 'verify' && !token;
-  const fields = resend ? (['workspaceSlug', 'email'] as const) : configuration.fields;
+  const fields = resend ? (['accountSlug', 'email'] as const) : configuration.fields;
   const form = useForm({
     resolver: zodResolver(createAuthSchema(mode, resend)),
     defaultValues: {
-      workspaceSlug: workspace ?? '',
+      accountSlug: workspace ?? '',
       fullName: '',
-      companyName: '',
+      workspaceName: '',
       email: '',
       password: '',
       confirmation: '',
@@ -91,16 +93,16 @@ export function AuthScreen({
     await cache.cancelQueries();
     cache.clear();
     const target =
-      data.workspaceSlug === 'almach-platform'
+      data.accountSlug === 'almach-platform'
         ? '/plataforma'
         : mode === 'register'
           ? '/configuracao-inicial'
           : '/dashboard';
-    const company =
-      data.activeCompanyId && /^[0-9a-f-]{36}$/i.test(data.activeCompanyId)
-        ? '?empresa=' + data.activeCompanyId
+    const workspace =
+      data.activeWorkspaceId && isDomainId(data.activeWorkspaceId)
+        ? '?empresa=' + data.activeWorkspaceId
         : '';
-    router.replace(target + company);
+    router.replace(target + workspace);
   }
 
   async function chooseAccount(accountId: string) {
@@ -123,32 +125,32 @@ export function AuthScreen({
 
   const submit = form.handleSubmit(async (values) => {
     setError('');
-    const { workspaceSlug, email, password, fullName, companyName } = values;
+    const { accountSlug, email, password, fullName, workspaceName } = values;
     if ((mode === 'invite' || mode === 'reset') && !token) {
       setError('Abra o link recebido para continuar.');
       return;
     }
     const payloads = {
-      login: { email, password, ...(workspaceSlug ? { workspaceSlug } : {}) },
+      login: { email, password, ...(accountSlug ? { accountSlug } : {}) },
       register: {
         fullName,
         email,
         password,
-        company: {
-          legalName: companyName,
+        workspace: {
+          legalName: workspaceName,
           currency: 'BRL',
           timezone: 'America/Sao_Paulo',
         },
       },
-      forgot: { workspaceSlug, email },
-      reset: { workspaceSlug, token, password },
+      forgot: { accountSlug, email },
+      reset: { accountSlug, token, password },
       invite: {
-        workspaceSlug,
+        accountSlug,
         token,
         password,
         ...(fullName ? { fullName } : {}),
       },
-      verify: resend ? { workspaceSlug, email } : { workspaceSlug, token },
+      verify: resend ? { accountSlug, email } : { accountSlug, token },
     };
     try {
       let headers: Record<string, string> | undefined;
@@ -176,7 +178,7 @@ export function AuthScreen({
       const messages = {
         register:
           'Conta criada. Confira seu e-mail para verificar o endereço.' +
-          (data?.workspaceSlug ? ' Identificador da conta: ' + data.workspaceSlug : ''),
+          (data?.accountSlug ? ' Identificador da conta: ' + data.accountSlug : ''),
         forgot: 'Se os dados estiverem corretos, você receberá um link para redefinir sua senha.',
         verify: resend
           ? 'Se houver uma conta pendente, você receberá outro link.'
@@ -189,7 +191,7 @@ export function AuthScreen({
       setResult(messages[mode]);
     } catch (failure) {
       for (const [field, messages] of Object.entries(errorFields(failure))) {
-        const name = field === 'company.legalName' ? 'companyName' : field;
+        const name = field === 'workspace.legalName' ? 'workspaceName' : field;
         if (fields.some((key) => key === name) && messages[0])
           form.setError(name as FieldName, { message: messages[0] });
       }
@@ -295,7 +297,7 @@ export function AuthScreen({
                               : 'off'
                       }
                       placeholder={
-                        name === 'workspaceSlug'
+                        name === 'accountSlug'
                           ? 'minha-empresa'
                           : name === 'email'
                             ? 'voce@exemplo.com'

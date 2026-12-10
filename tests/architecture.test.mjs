@@ -112,7 +112,7 @@ const originalRoutes = [
   '/configuracao-inicial',
   '/configuracoes/aparencia',
   '/configuracoes/categorias',
-  '/configuracoes/empresa',
+  '/configuracoes/workspaces',
   '/configuracoes/equipe',
   '/confirmar-email',
   '/dashboard',

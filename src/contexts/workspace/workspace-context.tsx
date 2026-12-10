@@ -1,15 +1,15 @@
 'use client';
 import { createContext, useContext } from 'react';
-import { type Company, type Session } from '@/api';
+import { type Workspace, type Session } from '@/api';
 
-export type Workspace = {
+export type WorkspaceState = {
   session: Session;
-  company: Company;
+  workspace: Workspace;
   can: (permission: string) => boolean;
   feature: (feature: string) => boolean;
-  selectCompany: (id: string) => Promise<void>;
+  selectWorkspace: (id: string) => Promise<void>;
 };
-export const WorkspaceContext = createContext<Workspace | null>(null);
+export const WorkspaceContext = createContext<WorkspaceState | null>(null);
 
 export function useWorkspace() {
   const workspace = useContext(WorkspaceContext);

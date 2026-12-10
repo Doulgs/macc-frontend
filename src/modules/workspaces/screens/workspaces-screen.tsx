@@ -8,34 +8,34 @@ import { useQueryClient } from '@tanstack/react-query';
 import { PageHeading } from '@/components/layout/page-heading';
 import { Button } from '@/components/ui/button';
 import { ModalPresence } from '@/components/ui/dialog';
-import { type Company } from '@/api';
+import { type Workspace } from '@/api';
 import { useWorkspace } from '@/contexts/workspace';
-import { CompanyEditor } from '../components/company-editor';
+import { WorkspaceEditor } from '../components/workspace-editor';
 
-export function CompaniesScreen({
+export function WorkspacesScreen({
   startCreating = false,
-  editCompanyId,
+  editWorkspaceId,
 }: {
   startCreating?: boolean;
-  editCompanyId?: string;
+  editWorkspaceId?: string;
 }) {
   const [search, setSearch] = useState('');
-  const { company, session, selectCompany, can } = useWorkspace();
+  const { workspace, session, selectWorkspace, can } = useWorkspace();
   const cache = useQueryClient();
   const router = useRouter();
-  const [editing, setEditing] = useState<Company | null | undefined>(
-    startCreating ? null : session.companies.find(({ id }) => id === editCompanyId),
+  const [editing, setEditing] = useState<Workspace | null | undefined>(
+    startCreating ? null : session.workspaces.find(({ id }) => id === editWorkspaceId),
   );
-  const manage = can('companies.manage') || session.membershipRole === 'OWNER';
+  const manage = can('workspaces.manage') || session.membershipRole === 'OWNER';
   async function saved(id: string) {
     setEditing(undefined);
     await cache.invalidateQueries({ queryKey: ['session'] });
-    if (id && editing === null) await selectCompany(id);
-    if (startCreating || editCompanyId) router.replace('/configuracoes/empresa');
+    if (id && editing === null) await selectWorkspace(id);
+    if (startCreating || editWorkspaceId) router.replace('/configuracoes/workspaces');
   }
   function close() {
     setEditing(undefined);
-    if (startCreating || editCompanyId) router.replace('/configuracoes/empresa');
+    if (startCreating || editWorkspaceId) router.replace('/configuracoes/workspaces');
   }
   return (
     <section data-layout="list-page" className="flex min-h-0 flex-col lg:h-full">
@@ -64,7 +64,7 @@ export function CompaniesScreen({
           />
         </List.Header>
         <List.Body>
-          {session.companies
+          {session.workspaces
             .filter((item) =>
               ((item.tradeName ?? '') + ' ' + item.legalName)
                 .toLocaleLowerCase('pt-BR')
@@ -73,10 +73,10 @@ export function CompaniesScreen({
             .map((item) => (
               <List.Item asChild key={item.id}>
                 <article
-                  className="company-card flex flex-wrap items-center gap-4 py-5"
+                  className="workspace-card flex flex-wrap items-center gap-4 py-5"
                   key={item.id}
                 >
-                  <span className="company-icon grid size-8 shrink-0 place-items-center rounded-lg bg-sidebar-border text-sidebar-foreground">
+                  <span className="workspace-icon grid size-8 shrink-0 place-items-center rounded-lg bg-sidebar-border text-sidebar-foreground">
                     <Building2 size={20} />
                   </span>
                   <div className="min-w-0 flex-1">
@@ -91,7 +91,7 @@ export function CompaniesScreen({
                     )}
                   </div>
                   <div className="card-actions mt-2 flex flex-wrap items-center gap-2">
-                    {item.id === company.id ? (
+                    {item.id === workspace.id ? (
                       <span className="badge inline-flex min-h-6 w-max items-center gap-1.5 rounded-md bg-muted px-2 py-1 text-xs leading-4 font-medium text-muted-foreground badge-good bg-success-surface text-success">
                         <Check size={14} /> Ativo
                       </span>
@@ -99,7 +99,7 @@ export function CompaniesScreen({
                       <Button
                         variant="outline"
                         size="small"
-                        onClick={() => void selectCompany(item.id)}
+                        onClick={() => void selectWorkspace(item.id)}
                       >
                         Abrir workspace
                       </Button>
@@ -117,7 +117,7 @@ export function CompaniesScreen({
       </List>
       <ModalPresence>
         {manage && editing !== undefined && (
-          <CompanyEditor company={editing ?? undefined} onClose={close} onSave={saved} />
+          <WorkspaceEditor workspace={editing ?? undefined} onClose={close} onSave={saved} />
         )}
       </ModalPresence>
     </section>

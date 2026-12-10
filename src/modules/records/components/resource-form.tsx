@@ -5,7 +5,7 @@ import { Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogBody, DialogFooter, DialogClose } from '@/components/ui/dialog';
-import { companyHeaders, errorFields, errorMessage, type ApiRow } from '@/api';
+import { workspaceHeaders, errorFields, errorMessage, type ApiRow } from '@/api';
 import { currentMonth, money } from '@/utils';
 import { useRefreshWorkspace, useWorkspace } from '@/contexts/workspace';
 import { budgetLineFields, saleItemFields } from '../constants/resource-definitions.constants';
@@ -32,7 +32,7 @@ export function ResourceForm({
   onClose,
   onSave,
 }: ResourceFormProps) {
-  const { company } = useWorkspace();
+  const { workspace } = useWorkspace();
   const refresh = useRefreshWorkspace();
   const formRef = useRef<HTMLFormElement>(null);
   const focusError = () =>
@@ -49,7 +49,7 @@ export function ResourceForm({
   );
   const [lineSequence, setLineSequence] = useState(lines.length);
   const [values, setValues] = useState<Record<string, string>>(() => {
-    const { startDate, endDate } = currentMonth(company.timezone);
+    const { startDate, endDate } = currentMonth(workspace.timezone);
     const initial = initialFields(
       fields,
       {
@@ -57,12 +57,12 @@ export function ResourceForm({
         ...defaults,
         ...row,
       },
-      company.timezone,
+      workspace.timezone,
     );
     return Object.assign(
       initial,
       ...lines.map((index) =>
-        initialFields(collectionFields, existingItems[index], company.timezone, index + '.'),
+        initialFields(collectionFields, existingItems[index], workspace.timezone, index + '.'),
       ),
     );
   });
@@ -104,7 +104,7 @@ export function ResourceForm({
       validation.destinationAccountId = 'Selecione outra conta.';
     if (path === '/transactions')
       Object.assign(payload, {
-        currency: company.currency,
+        currency: workspace.currency,
         status: 'SCHEDULED',
       });
     if (includeVersion && row?.version !== undefined) payload.version = row.version;
@@ -119,7 +119,7 @@ export function ResourceForm({
       const key = idempotency?.fingerprint === fingerprint ? idempotency.key : crypto.randomUUID();
       setIdempotency({ key, fingerprint });
       const { data } = await saveRecord<ApiRow>(method, path, payload, {
-        headers: { ...companyHeaders(company.id), 'Idempotency-Key': key },
+        headers: { ...workspaceHeaders(workspace.id), 'Idempotency-Key': key },
       });
       await refresh();
       toast.success('Operação concluída.');
@@ -145,7 +145,7 @@ export function ResourceForm({
     setLines((current) => [...current, lineSequence]);
     setValues((current) => ({
       ...current,
-      ...initialFields(collectionFields, undefined, company.timezone, lineSequence + '.'),
+      ...initialFields(collectionFields, undefined, workspace.timezone, lineSequence + '.'),
     }));
     setLineSequence(lineSequence + 1);
   }
@@ -229,7 +229,7 @@ export function ResourceForm({
           )}
           {preview && (
             <p className="muted text-muted-foreground">
-              Prévia do total: <strong>{money(preview, company.currency)}</strong>. O valor final
+              Prévia do total: <strong>{money(preview, workspace.currency)}</strong>. O valor final
               será confirmado ao salvar.
             </p>
           )}

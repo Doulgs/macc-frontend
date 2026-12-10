@@ -28,9 +28,9 @@ import { AgendaMenu, type AgendaFilters } from '../components/agenda-menu';
 import { TaskBoard } from '../components/task-board';
 
 export function AgendaScreen() {
-  const { company, session } = useWorkspace();
-  const scope = JSON.stringify([session.account.id, company.id, session.user.id]);
-  return <AgendaWorkspace key={scope} scope={scope} timezone={company.timezone} />;
+  const { workspace, session } = useWorkspace();
+  const scope = JSON.stringify([session.account.id, workspace.id, session.user.id]);
+  return <AgendaWorkspace key={scope} scope={scope} timezone={workspace.timezone} />;
 }
 
 function AgendaWorkspace({ scope, timezone }: { scope: string; timezone: string }) {

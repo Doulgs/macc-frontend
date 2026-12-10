@@ -17,7 +17,7 @@ import {
 import { Field } from '@/components/ui/fields';
 import { Select } from '@/components/ui/select';
 import { ErrorState, EmptyState, LoadingState } from '@/components/ui/feedback';
-import { companyHeaders, errorMessage, normalizePage, type ApiPage } from '@/api';
+import { workspaceHeaders, errorMessage, normalizePage, type ApiPage } from '@/api';
 import { useScopedQuery, useWorkspace } from '@/contexts/workspace';
 import { type Member } from '../types/workspace-screens.types';
 import { readableRole } from '../utils/readable-role';
@@ -25,7 +25,7 @@ import { InviteMember } from '../components/invite-member';
 import { roles } from '../constants/workspace-screens.constants';
 
 export function TeamScreen() {
-  const { session, company, can } = useWorkspace();
+  const { session, workspace, can } = useWorkspace();
   const [invite, setInvite] = useState(false);
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(25);
@@ -46,7 +46,7 @@ export function TeamScreen() {
     const payload = status === 'REVOKED' ? { status } : { role: form.get('role'), status };
     try {
       await updateMembership(editing.id, payload, {
-        headers: companyHeaders(company.id),
+        headers: workspaceHeaders(workspace.id),
       });
       setEditing(undefined);
       await members.refetch();
@@ -104,7 +104,7 @@ export function TeamScreen() {
                           {member.email ?? member.user?.email}
                         </small>
                       </td>
-                      <td>{readableRole(member.companyRole ?? member.role)}</td>
+                      <td>{readableRole(member.workspaceRole ?? member.role)}</td>
                       <td>
                         {member.status === 'REVOKED'
                           ? 'Revogado'
@@ -171,7 +171,7 @@ export function TeamScreen() {
                       {...props}
                       className="input min-h-10 w-full min-w-0 rounded-[10px] border border-control-border bg-card px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-invalid:border-danger disabled:opacity-60"
                       name="role"
-                      defaultValue={editing.companyRole ?? editing.role}
+                      defaultValue={editing.workspaceRole ?? editing.role}
                     >
                       {roles.map((role) => (
                         <option key={role.value} value={role.value}>

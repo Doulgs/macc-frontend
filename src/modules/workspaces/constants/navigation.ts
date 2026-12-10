@@ -137,9 +137,9 @@ export const navigation = [
     links: [
       {
         label: 'Empresas',
-        href: '/configuracoes/empresa',
+        href: '/configuracoes/workspaces',
         icon: Building2,
-        permission: 'companies.read',
+        permission: 'workspaces.read',
       },
       {
         label: 'Equipe',

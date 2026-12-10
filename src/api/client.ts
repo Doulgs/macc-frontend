@@ -4,8 +4,8 @@ export const api = axios.create({
   timeout: 20_000,
   headers: { Accept: 'application/json' },
 });
-export const companyHeaders = (companyId?: string) =>
-  companyId ? { 'X-Company-Id': companyId } : undefined;
+export const workspaceHeaders = (workspaceId?: string) =>
+  workspaceId ? { 'X-Workspace-Id': workspaceId } : undefined;
 
 api.interceptors.response.use(
   (response) => response,

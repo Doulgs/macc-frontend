@@ -1,3 +1,4 @@
+import { isDomainId } from "@/utils/domain-id";
 import { type ResourceSpec } from '../types/resource-definitions.types';
 
 import { type Filters } from '../types/resource-screen.types';
@@ -15,7 +16,7 @@ export function parseFilters(
       ? value(key)
       : '';
   const id = (key: 'financialAccountId' | 'categoryId') =>
-    /^[a-f0-9-]{36}$/i.test(value(key)) ? value(key) : '';
+    isDomainId(value(key)) ? value(key) : '';
   const startDate = date('startDate');
   const endDate = date('endDate');
   const ordered = !startDate || !endDate || startDate <= endDate;

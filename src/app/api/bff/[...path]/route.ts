@@ -1,3 +1,4 @@
+import { isDomainId } from "@/utils/domain-id";
 import { createHash, randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import type { Tokens } from "@/api";
@@ -5,14 +6,14 @@ import type { Tokens } from "@/api";
 export const dynamic = "force-dynamic";
 const accessCookie = "almach_access";
 const refreshCookie = "almach_refresh";
-const workspaceCookie = "almach_workspace";
+const workspaceCookie = "almach_account";
 const publicPosts = new Set([
   "auth/login", "auth/select-account", "auth/register", "auth/forgot-password", "auth/reset-password",
   "auth/verify-email", "auth/resend-verification", "invitations/accept",
 ]);
 const establishesSession = new Set(["auth/login", "auth/select-account", "auth/register", "invitations/accept"]);
 const protectedResources = new Set([
-  "companies", "memberships", "users", "invitations", "financial-accounts",
+  "workspaces", "memberships", "users", "invitations", "financial-accounts",
   "transactions", "transfers", "payables", "receivables", "payments", "financial-categories", "budgets",
   "sales", "customers", "catalog-items", "dashboard", "reports", "exports",
   "workflows", "platform", "notifications", "audit-logs",
@@ -28,7 +29,7 @@ function tokenCookies(response: NextResponse, tokens: Tokens, secure: boolean) {
   const sessionAge = 30 * 24 * 60 * 60;
   response.cookies.set(accessCookie, tokens.accessToken, { ...options, maxAge: tokens.expiresIn ?? 900 });
   response.cookies.set(refreshCookie, tokens.refreshToken, { ...options, maxAge: sessionAge });
-  response.cookies.set(workspaceCookie, tokens.workspaceSlug, { ...options, maxAge: sessionAge });
+  response.cookies.set(workspaceCookie, tokens.accountSlug, { ...options, maxAge: sessionAge });
 }
 
 function clearCookies(response: NextResponse, secure: boolean) {
@@ -40,11 +41,11 @@ function clearCookies(response: NextResponse, secure: boolean) {
 function readTokens(value: unknown): Tokens | null {
   if (value === null || typeof value !== "object") return null;
   const token = value as Partial<Tokens>;
-  return typeof token.accessToken === "string" && typeof token.refreshToken === "string" && typeof token.workspaceSlug === "string"
+  return typeof token.accessToken === "string" && typeof token.refreshToken === "string" && typeof token.accountSlug === "string"
     ? token as Tokens : null;
 }
 
-function renew(base: string, headers: Headers, refreshToken: string, workspaceSlug: string) {
+function renew(base: string, headers: Headers, refreshToken: string, accountSlug: string) {
   const key = createHash("sha256").update(refreshToken).digest("hex");
   const existing = refreshes.get(key);
   if (existing) return existing;
@@ -52,7 +53,7 @@ function renew(base: string, headers: Headers, refreshToken: string, workspaceSl
   const rotation = fetch(base + "/auth/refresh", {
     method: "POST",
     headers: new Headers([...headers, ["Content-Type", "application/json"]]),
-    body: JSON.stringify({ refreshToken, workspaceSlug }),
+    body: JSON.stringify({ refreshToken, accountSlug }),
     cache: "no-store",
     signal: AbortSignal.timeout(12_000),
     redirect: "error",
@@ -83,7 +84,7 @@ async function proxy(request: NextRequest, { params }: RouteContext) {
   const mutable = method !== "GET" && method !== "HEAD";
   const isPublic = (method === "GET" && endpoint === "public/branding") || (method === "POST" && publicPosts.has(endpoint));
   const isLogout = method === "POST" && endpoint === "auth/logout";
-  if (!isPublic && !isLogout && endpoint !== "auth/me" && !protectedResources.has(path[0])) {
+  if (!isPublic && !isLogout && endpoint !== "auth/me" && endpoint !== "auth/profile" && !protectedResources.has(path[0])) {
     return problem(404, "Recurso não encontrado.", correlationId);
   }
 
@@ -118,9 +119,9 @@ async function proxy(request: NextRequest, { params }: RouteContext) {
   const scopedHeaders = new Headers(headers);
   const platformGrant = request.headers.get("x-almach-platform-grant");
   if (path[0] === "platform" && platformGrant && /^[A-Za-z0-9_-]{43}$/.test(platformGrant)) scopedHeaders.set("X-Almach-Platform-Grant", platformGrant);
-  const companyId = request.headers.get("x-company-id");
+  const workspaceId = request.headers.get("x-workspace-id");
   const idempotency = request.headers.get("idempotency-key");
-  if (companyId && /^[0-9a-f-]{36}$/i.test(companyId)) scopedHeaders.set("X-Company-Id", companyId);
+  if (workspaceId && isDomainId(workspaceId)) scopedHeaders.set("X-Workspace-Id", workspaceId);
   if (idempotency && /^[0-9a-z_-]{1,128}$/i.test(idempotency)) scopedHeaders.set("Idempotency-Key", idempotency);
   const contentLength = Number(request.headers.get("content-length") ?? 0);
   if (contentLength > 1024 * 1024) return problem(413, "Requisição grande demais.", correlationId);
@@ -186,8 +187,8 @@ async function proxy(request: NextRequest, { params }: RouteContext) {
       tokens = readTokens(data);
       if (!tokens && endpoint !== "auth/register") return problem(502, "Resposta de sessão inválida.", correlationId);
       const response = NextResponse.json(tokens
-        ? { authenticated: true, workspaceSlug: tokens.workspaceSlug, activeCompanyId: typeof tokens.activeCompanyId === "string" ? tokens.activeCompanyId : undefined }
-        : { authenticated: false, workspaceSlug: typeof data?.workspaceSlug === "string" ? data.workspaceSlug : undefined },
+        ? { authenticated: true, accountSlug: tokens.accountSlug, activeWorkspaceId: typeof tokens.activeWorkspaceId === "string" ? tokens.activeWorkspaceId : undefined }
+        : { authenticated: false, accountSlug: typeof data?.accountSlug === "string" ? data.accountSlug : undefined },
       { status: upstream.status, headers: { "Cache-Control": "no-store" } });
       if (tokens) tokenCookies(response, tokens, secure);
       return response;

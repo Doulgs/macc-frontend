@@ -3,7 +3,7 @@ export const labels: Record<string, string> = {
   BUDGETS: 'Orçamentos',
   CUSTOM_BRANDING: 'Identidade visual',
   FINANCIAL_CORE: 'Financeiro',
-  MULTI_COMPANY: 'Múltiplas empresas',
+  MULTI_WORKSPACE: 'Múltiplas empresas',
   SALES: 'Vendas',
   WORKFLOWS: 'Automações',
 };

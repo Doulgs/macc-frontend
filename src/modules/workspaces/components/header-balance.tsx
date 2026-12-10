@@ -5,11 +5,11 @@ import { Wallet } from 'lucide-react';
 import Link from 'next/link';
 
 export function HeaderBalance() {
-  const { company, can, feature } = useWorkspace();
+  const { workspace, can, feature } = useWorkspace();
   const allowed = can('dashboard.read') && can('financial.read') && feature('FINANCIAL_CORE');
   const summary = useScopedQuery<{ currentBalance: string }>(
     '/dashboard/summary',
-    currentMonth(company.timezone),
+    currentMonth(workspace.timezone),
     {
       enabled: allowed,
     },
@@ -29,7 +29,7 @@ export function HeaderBalance() {
             ? 'Carregando…'
             : summary.isError
               ? 'Indisponível'
-              : money(summary.data?.currentBalance, company.currency)}
+              : money(summary.data?.currentBalance, workspace.currency)}
         </strong>
       </span>
     </Link>

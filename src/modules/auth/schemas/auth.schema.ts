@@ -5,23 +5,23 @@ import { modes } from '../constants/auth-screen.constants';
 export function createAuthSchema(mode: Mode, resend: boolean) {
   return z
     .object({
-      workspaceSlug: z.string().trim(),
+      accountSlug: z.string().trim(),
       fullName: z.string().trim(),
-      companyName: z.string().trim(),
+      workspaceName: z.string().trim(),
       email: z.string().trim(),
       password: z.string().max(72, 'Use no máximo 72 caracteres.'),
       confirmation: z.string(),
       terms: z.boolean(),
     })
     .superRefine((value, ctx) => {
-      const fields = resend ? ['workspaceSlug', 'email'] : modes[mode].fields;
+      const fields = resend ? ['accountSlug', 'email'] : modes[mode].fields;
       const issue = (key: keyof typeof value, message: string) =>
         ctx.addIssue({ code: 'custom', path: [key], message });
       if (
-        fields.includes('workspaceSlug') &&
-        !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value.workspaceSlug)
+        fields.includes('accountSlug') &&
+        !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value.accountSlug)
       )
-        issue('workspaceSlug', 'Informe o identificador da conta.');
+        issue('accountSlug', 'Informe o identificador da conta.');
       if (fields.includes('email') && !z.email().safeParse(value.email).success)
         issue('email', 'Informe um e-mail válido.');
       if (fields.includes('password') && value.password.length < (mode === 'login' ? 1 : 10))
@@ -33,7 +33,7 @@ export function createAuthSchema(mode: Mode, resend: boolean) {
         issue('confirmation', 'As senhas precisam ser iguais.');
       if (mode === 'register') {
         if (value.fullName.length < 2) issue('fullName', 'Informe seu nome.');
-        if (value.companyName.length < 2) issue('companyName', 'Informe o nome da empresa.');
+        if (value.workspaceName.length < 2) issue('workspaceName', 'Informe o nome da empresa.');
         if (!value.terms) issue('terms', 'Confirme o aceite para continuar.');
       }
     });

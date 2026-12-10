@@ -48,7 +48,7 @@ export function EntityTable({
   sort?: string;
   sortBy?: (id: string) => void;
 }) {
-  const { company } = useWorkspace();
+  const { workspace } = useWorkspace();
   const tableColumns = useMemo<ColumnDef<ApiRow>[]>(() => {
     const fields: ColumnDef<ApiRow>[] = columns.map((column) => ({
       id: column.key,
@@ -58,9 +58,9 @@ export function EntityTable({
         const value = getValue();
         switch (column.type) {
           case 'money':
-            return money(value, String(row.original.currency ?? company.currency));
+            return money(value, String(row.original.currency ?? workspace.currency));
           case 'date':
-            return dateLabel(value, company.timezone);
+            return dateLabel(value, workspace.timezone);
           case 'status':
             return <StatusBadge value={value} />;
           case 'link':
@@ -83,7 +83,7 @@ export function EntityTable({
         cell: ({ row }) => actions(row.original),
       });
     return fields;
-  }, [columns, actions, company, detailRoute]);
+  }, [columns, actions, workspace, detailRoute]);
   // The table instance is used locally. React Compiler must not memoize its getters.
   // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable({

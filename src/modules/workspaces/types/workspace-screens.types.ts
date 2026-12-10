@@ -7,7 +7,7 @@ export type Member = ApiRow & {
   email?: string;
   name?: string;
   role?: string;
-  companyRole?: string;
+  workspaceRole?: string;
   status?: string;
   user?: { fullName?: string; email?: string };
 };

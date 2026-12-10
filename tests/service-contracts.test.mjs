@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { api, companyHeaders, getScoped, scopedQueryKey } from '../src/api/index.ts';
+import { api, workspaceHeaders, getScoped, scopedQueryKey } from '../src/api/index.ts';
 import {
-  createCompany,
-  updateCompany,
+  createWorkspace,
+  updateWorkspace,
   createInvitation,
   updateMembership,
 } from '../src/modules/workspaces/services/workspaces.service.ts';
@@ -23,11 +23,11 @@ test('domain services preserve endpoints, methods, payloads and authorized scope
     return { data: { id: 'response' }, status: 200, statusText: 'OK', headers: {}, config };
   };
   try {
-    const headers = { ...companyHeaders('company-a'), 'Idempotency-Key': 'intent-one' };
-    await createCompany({ legalName: 'Example' }, { headers });
-    await updateCompany('company-a', { tradeName: 'Updated' }, { headers });
+    const headers = { ...workspaceHeaders('workspace-a'), 'Idempotency-Key': 'intent-one' };
+    await createWorkspace({ legalName: 'Example' }, { headers });
+    await updateWorkspace('workspace-a', { tradeName: 'Updated' }, { headers });
     await createInvitation(
-      { companyId: 'company-a', role: 'VIEWER', email: 'test@example.test' },
+      { workspaceId: 'workspace-a', role: 'VIEWER', email: 'test@example.test' },
       { headers },
     );
     await updateMembership('member-a', { role: 'FINANCE', status: 'ACTIVE' }, { headers });
@@ -41,15 +41,15 @@ test('domain services preserve endpoints, methods, payloads and authorized scope
     assert.deepEqual(
       captured.map((request) => [request.method, request.url]),
       [
-        ['post', '/companies'],
-        ['patch', '/companies/company-a'],
+        ['post', '/workspaces'],
+        ['patch', '/workspaces/workspace-a'],
         ['post', '/invitations'],
         ['patch', '/memberships/member-a'],
         ['patch', '/transactions/record-a'],
         ['post', '/workflows/flow-a/publish'],
       ],
     );
-    for (const request of captured) assert.equal(request.headers.get('X-Company-Id'), 'company-a');
+    for (const request of captured) assert.equal(request.headers.get('X-Workspace-Id'), 'workspace-a');
     assert.equal(JSON.parse(captured[4].data).version, 4);
     assert.equal(captured[4].headers.get('Idempotency-Key'), 'intent-one');
   } finally {
@@ -93,7 +93,7 @@ test('scoped reads bind a workspace per request and forward AbortSignal', async 
   api.defaults.adapter = async (config) => {
     requests.push(config);
     return {
-      data: { scope: config.headers.get('X-Company-Id') },
+      data: { scope: config.headers.get('X-Workspace-Id') },
       status: 200,
       statusText: 'OK',
       headers: {},
@@ -109,7 +109,7 @@ test('scoped reads bind a workspace per request and forward AbortSignal', async 
     assert.equal(a.scope, 'a');
     assert.equal(b.scope, 'b');
     assert.equal(requests[0].signal, signal);
-    assert.equal(api.defaults.headers.common['X-Company-Id'], undefined);
+    assert.equal(api.defaults.headers.common['X-Workspace-Id'], undefined);
   } finally {
     api.defaults.adapter = original;
   }

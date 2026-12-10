@@ -10,7 +10,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogBody, DialogFooter, DialogClose } from '@/components/ui/dialog';
 import { Field, Input, RadioCard, RadioCardGroup } from '@/components/ui/fields';
-import { companyHeaders, errorMessage } from '@/api';
+import { workspaceHeaders, errorMessage } from '@/api';
 import { useWorkspace } from '@/contexts/workspace';
 import { dateLabel } from '@/utils';
 import type { components } from '@/types/api-contract';
@@ -19,7 +19,7 @@ import { invitationSchema } from '../schemas/invitation-schema.schema';
 import { roles } from '../constants/workspace-screens.constants';
 
 export function InviteMember({ onClose }: { onClose: () => void }) {
-  const { company } = useWorkspace();
+  const { workspace } = useWorkspace();
   const cache = useQueryClient();
   const [result, setResult] = useState<Invitation>();
   const [error, setError] = useState('');
@@ -33,10 +33,10 @@ export function InviteMember({ onClose }: { onClose: () => void }) {
     try {
       const payload: components['schemas']['Invite'] = {
         ...values,
-        companyId: company.id,
+        workspaceId: workspace.id,
       };
       const response = await createInvitation<Invitation>(payload, {
-        headers: companyHeaders(company.id),
+        headers: workspaceHeaders(workspace.id),
       });
       setResult(response.data);
       toast.success('Convite criado.');
@@ -62,7 +62,7 @@ export function InviteMember({ onClose }: { onClose: () => void }) {
       icon={<MailPlus />}
       size="xl"
       description={
-        'O convite dá acesso ao workspace ' + (company.tradeName || company.legalName) + '.'
+        'O convite dá acesso ao workspace ' + (workspace.tradeName || workspace.legalName) + '.'
       }
       composed
     >
@@ -71,7 +71,7 @@ export function InviteMember({ onClose }: { onClose: () => void }) {
           <DialogBody className="grid gap-5">
             <Field
               label="Link de convite"
-              hint={'Válido até ' + dateLabel(result.expiresAt, company.timezone)}
+              hint={'Válido até ' + dateLabel(result.expiresAt, workspace.timezone)}
             >
               {(props) => (
                 <Input

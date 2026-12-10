@@ -1,10 +1,10 @@
 'use client';
-import { errorMessage, type Company } from '@/api';
+import { errorMessage, type Workspace } from '@/api';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
-import { archiveCompany } from '../services/workspaces.service';
+import { deleteWorkspace } from '../services/workspaces.service';
 import { useWorkspace } from '@/contexts/workspace';
 import {
   Building2,
@@ -19,15 +19,15 @@ import {
 import Link from 'next/link';
 import { DropdownMenu } from 'radix-ui';
 
-export function CompanySwitcher({ company }: { company: Company }) {
-  const { session, can, feature, selectCompany } = useWorkspace();
+export function WorkspaceSwitcher({ workspace }: { workspace: Workspace }) {
+  const { session, can, feature, selectWorkspace } = useWorkspace();
   const cache = useQueryClient();
   const [creationLocked, setCreationLocked] = useState(false);
-  const [target, setTarget] = useState<Company>();
-  const manage = can('companies.manage');
-  const canCreate = manage && feature('MULTI_COMPANY');
+  const [target, setTarget] = useState<Workspace>();
+  const manage = can('workspaces.manage');
+  const canCreate = manage && feature('MULTI_WORKSPACE');
   const archive = useMutation({
-    mutationFn: archiveCompany,
+    mutationFn: deleteWorkspace,
     onSuccess: async () => {
       await cache.invalidateQueries({ queryKey: ['session', 'current'] });
       await cache.invalidateQueries({ queryKey: ['session', session.account.id] });
@@ -44,8 +44,8 @@ export function CompanySwitcher({ company }: { company: Company }) {
         <DropdownMenu.Trigger asChild>
           <button
             type="button"
-            className="company-trigger flex min-h-12 w-full min-w-0 shrink-0 items-center gap-2 rounded-xl bg-sidebar-accent px-2.5 py-2 text-left text-sidebar-foreground transition-colors hover:bg-sidebar-border data-[state=open]:bg-sidebar-border"
-            aria-label={'Trocar workspace: ' + (company.tradeName || company.legalName)}
+            className="workspace-trigger flex min-h-12 w-full min-w-0 shrink-0 items-center gap-2 rounded-xl bg-sidebar-accent px-2.5 py-2 text-left text-sidebar-foreground transition-colors hover:bg-sidebar-border data-[state=open]:bg-sidebar-border"
+            aria-label={'Trocar workspace: ' + (workspace.tradeName || workspace.legalName)}
           >
             <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-sidebar-border text-sidebar-foreground">
               <Building2 size={18} aria-hidden="true" />
@@ -53,7 +53,7 @@ export function CompanySwitcher({ company }: { company: Company }) {
             <span className="grid min-w-0 flex-1">
               <span className="text-xs leading-4 text-sidebar-muted">Workspace ativo</span>
               <strong className="truncate text-sm leading-5">
-                {company.tradeName || company.legalName}
+                {workspace.tradeName || workspace.legalName}
               </strong>
             </span>
             <ChevronsUpDown size={15} className="shrink-0 text-sidebar-muted" aria-hidden="true" />
@@ -69,10 +69,10 @@ export function CompanySwitcher({ company }: { company: Company }) {
               Workspaces
             </DropdownMenu.Label>
             <DropdownMenu.RadioGroup
-              value={company.id}
-              onValueChange={(id) => void selectCompany(id)}
+              value={workspace.id}
+              onValueChange={(id) => void selectWorkspace(id)}
             >
-              {session.companies.map((item) => (
+              {session.workspaces.map((item) => (
                 <div key={item.id} role="presentation" className="flex items-center gap-0.5">
                   <DropdownMenu.RadioItem className={itemClass + ' min-w-0 flex-1'} value={item.id}>
                     <Building2 size={14} className="shrink-0" aria-hidden="true" />
@@ -88,7 +88,7 @@ export function CompanySwitcher({ company }: { company: Company }) {
                     aria-label={'Configurar ' + (item.tradeName || item.legalName)}
                   >
                     {manage ? (
-                      <Link href={'/configuracoes/empresa?editar=' + item.id}>
+                      <Link href={'/configuracoes/workspaces?editar=' + item.id}>
                         <Settings size={15} aria-hidden="true" />
                       </Link>
                     ) : (
@@ -112,7 +112,7 @@ export function CompanySwitcher({ company }: { company: Company }) {
             </DropdownMenu.RadioGroup>
             <DropdownMenu.Separator className="my-1 border-t border-border" />
             <DropdownMenu.Item asChild className={itemClass}>
-              <Link href="/configuracoes/empresa">
+              <Link href="/configuracoes/workspaces">
                 <Settings size={15} aria-hidden="true" /> Gerenciar workspaces
               </Link>
             </DropdownMenu.Item>
@@ -132,7 +132,7 @@ export function CompanySwitcher({ company }: { company: Company }) {
             </DropdownMenu.CheckboxItem>
             {canCreate && !creationLocked ? (
               <DropdownMenu.Item asChild className={itemClass}>
-                <Link href="/configuracoes/empresa?novo=1">
+                <Link href="/configuracoes/workspaces?novo=1">
                   <Plus size={16} aria-hidden="true" /> Novo workspace
                 </Link>
               </DropdownMenu.Item>
@@ -152,7 +152,7 @@ export function CompanySwitcher({ company }: { company: Company }) {
             if (!open) setTarget(undefined);
           }}
           title="Excluir workspace"
-          description={`O workspace “${target.tradeName || target.legalName}” será arquivado e seus dados serão preservados.`}
+          description={`O workspace “${target.tradeName || target.legalName}” será excluído permanentemente.`}
         >
           {archive.isError && (
             <p role="alert" className="mb-3 text-sm text-danger">

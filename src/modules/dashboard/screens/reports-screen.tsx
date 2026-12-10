@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/fields';
 import { Select } from '@/components/ui/select';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/feedback';
-import { companyHeaders, errorMessage, type ApiRow } from '@/api';
+import { workspaceHeaders, errorMessage, type ApiRow } from '@/api';
 import { dateLabel, money } from '@/utils';
 import { useScopedQuery, useWorkspace } from '@/contexts/workspace';
 import { EntityTable } from '@/modules/records';
@@ -78,7 +78,7 @@ const isReport = (value: unknown): value is ReportKey =>
   typeof value === 'string' && Object.hasOwn(reportTypes, value);
 
 export function ReportsScreen({ query }: { query: Record<string, unknown> }) {
-  const { can, company, feature } = useWorkspace();
+  const { can, workspace, feature } = useWorkspace();
   const [exporting, setExporting] = useState(false);
   const [pagination, setPagination] = useState({ key: '', page: 0 });
   const financial = can('financial.read') && feature('FINANCIAL_CORE');
@@ -90,8 +90,8 @@ export function ReportsScreen({ query }: { query: Record<string, unknown> }) {
     isReport(query.relatorio) && available.includes(query.relatorio)
       ? query.relatorio
       : (available[0] ?? 'cashflow');
-  const period = resolvePeriod(query, company.timezone);
-  const paginationKey = [company.id, report, period.startDate, period.endDate].join(':');
+  const period = resolvePeriod(query, workspace.timezone);
+  const paginationKey = [workspace.id, report, period.startDate, period.endDate].join(':');
   const page = pagination.key === paginationKey ? pagination.page : 0;
   const setPage = (next: number) => setPagination({ key: paginationKey, page: next });
   const allowed = can('reports.read') && feature('ADVANCED_REPORTS') && available.length > 0;
@@ -111,7 +111,7 @@ export function ReportsScreen({ query }: { query: Record<string, unknown> }) {
         { report, ...period },
         {
           responseType: 'blob',
-          headers: { ...companyHeaders(company.id), Accept: 'text/csv' },
+          headers: { ...workspaceHeaders(workspace.id), Accept: 'text/csv' },
         },
       );
       const url = URL.createObjectURL(response.data);
@@ -141,7 +141,7 @@ export function ReportsScreen({ query }: { query: Record<string, unknown> }) {
             <>
               <PeriodFilters
                 initial={period}
-                timezone={company.timezone}
+                timezone={workspace.timezone}
                 extra={{ name: 'relatorio', value: report }}
               >
                 {(value, onChange) => (
@@ -184,13 +184,13 @@ export function ReportsScreen({ query }: { query: Record<string, unknown> }) {
               ' a ' +
               dateLabel(period.endDate) +
               ' · ' +
-              company.currency +
+              workspace.currency +
               (result.dataUpdatedAt
                 ? ' · Gerado em ' +
                   new Intl.DateTimeFormat('pt-BR', {
                     dateStyle: 'short',
                     timeStyle: 'short',
-                    timeZone: company.timezone,
+                    timeZone: workspace.timezone,
                   }).format(result.dataUpdatedAt)
                 : '')
             }
@@ -205,15 +205,15 @@ export function ReportsScreen({ query }: { query: Record<string, unknown> }) {
               <dl className="detail-grid my-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))] gap-3 [&>div]:rounded-xl [&>div]:bg-surface-subtle [&>div]:p-4 [&_dt]:text-xs [&_dt]:text-muted-foreground [&_dd]:mt-2 [&_dd]:text-sm [&_dd]:font-semibold [&_dd]:tabular-nums [&_dd]:break-words">
                 <div>
                   <dt>Receitas classificadas</dt>
-                  <dd>{money(sum('income').toFixed(2), company.currency)}</dd>
+                  <dd>{money(sum('income').toFixed(2), workspace.currency)}</dd>
                 </div>
                 <div>
                   <dt>Despesas classificadas</dt>
-                  <dd>{money(sum('expense').toFixed(2), company.currency)}</dd>
+                  <dd>{money(sum('expense').toFixed(2), workspace.currency)}</dd>
                 </div>
                 <div>
                   <dt>Resultado gerencial</dt>
-                  <dd>{money(sum('income').minus(sum('expense')).toFixed(2), company.currency)}</dd>
+                  <dd>{money(sum('income').minus(sum('expense')).toFixed(2), workspace.currency)}</dd>
                 </div>
               </dl>
             )}

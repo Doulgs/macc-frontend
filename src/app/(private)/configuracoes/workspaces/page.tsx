@@ -1,4 +1,4 @@
-import { CompaniesScreen } from '@/modules/workspaces';
+import { WorkspacesScreen } from '@/modules/workspaces';
 
 export default async function Page({
   searchParams,
@@ -7,9 +7,9 @@ export default async function Page({
 }) {
   const query = await searchParams;
   return (
-    <CompaniesScreen
+    <WorkspacesScreen
       startCreating={query.novo === '1'}
-      editCompanyId={query.editar}
+      editWorkspaceId={query.editar}
       key={JSON.stringify(query)}
     />
   );

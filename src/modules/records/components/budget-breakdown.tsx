@@ -12,7 +12,7 @@ import { rows } from '../utils/rows';
 import { decimalRatio } from '../utils/decimal-ratio';
 
 export function BudgetBreakdown({ row }: { row: ApiRow }) {
-  const { company } = useWorkspace();
+  const { workspace } = useWorkspace();
   const totals = valueObject(row.totals);
   return (
     <ChartCard title="Execução por categoria">
@@ -24,7 +24,7 @@ export function BudgetBreakdown({ row }: { row: ApiRow }) {
         ].map(([label, amount]) => (
           <div key={String(label)}>
             <dt>{String(label)}</dt>
-            <dd>{money(amount, company.currency)}</dd>
+            <dd>{money(amount, workspace.currency)}</dd>
           </div>
         ))}
       </dl>
@@ -48,7 +48,7 @@ export function BudgetBreakdown({ row }: { row: ApiRow }) {
                   <div>
                     <h3>{String(line.categoryName ?? line.name ?? 'Categoria')}</h3>
                     <p>
-                      {money(actual, company.currency)} de {money(limit, company.currency)}
+                      {money(actual, workspace.currency)} de {money(limit, workspace.currency)}
                     </p>
                   </div>
                   <span

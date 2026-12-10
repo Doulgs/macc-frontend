@@ -8,13 +8,13 @@ import { ArrowRight, Mail } from 'lucide-react';
 import { toast } from 'sonner';
 import { PageHeading } from '@/components/layout/page-heading';
 import { Button } from '@/components/ui/button';
-import { CompanyEditor } from '@/modules/workspaces';
+import { WorkspaceEditor } from '@/modules/workspaces';
 import { errorMessage, normalizePage, type ApiPage, type ApiRow } from '@/api';
 import { useRefreshWorkspace, useScopedQuery, useWorkspace } from '@/contexts/workspace';
 import { Ready } from '../components/ready';
 
 export function OnboardingScreen() {
-  const { company, session, can, feature } = useWorkspace();
+  const { workspace, session, can, feature } = useWorkspace();
   const refresh = useRefreshWorkspace();
   const [editing, setEditing] = useState(false);
   const financialEnabled = feature('FINANCIAL_CORE') && can('financial.read');
@@ -32,7 +32,7 @@ export function OnboardingScreen() {
   const resend = useMutation({
     mutationFn: () =>
       resendVerification({
-        workspaceSlug: session.account.slug,
+        accountSlug: session.account.slug,
         email: session.user.email,
       }),
     onSuccess: () =>
@@ -87,10 +87,10 @@ export function OnboardingScreen() {
             <div>
               <strong>2. Revise a empresa</strong>
               <small>
-                {company.tradeName || company.legalName} · {company.currency} · {company.timezone}
+                {workspace.tradeName || workspace.legalName} · {workspace.currency} · {workspace.timezone}
               </small>
             </div>
-            {can('companies.manage') ? (
+            {can('workspaces.manage') ? (
               <Button size="small" variant="outline" onClick={() => setEditing(true)}>
                 Editar workspace
               </Button>
@@ -137,8 +137,8 @@ export function OnboardingScreen() {
       </section>
       <ModalPresence>
         {editing && (
-          <CompanyEditor
-            company={company}
+          <WorkspaceEditor
+            workspace={workspace}
             onClose={() => setEditing(false)}
             onSave={async () => {
               await refresh();
