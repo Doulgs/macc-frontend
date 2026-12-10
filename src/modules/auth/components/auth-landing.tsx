@@ -1,7 +1,6 @@
 'use client';
 
-import Image from 'next/image';
-import hourTechBackground from '../../../../public/brand/auth-background.webp';
+import Image, { type StaticImageData } from 'next/image';
 import Link from 'next/link';
 import { BrandMark } from '@/modules/branding';
 import type { Branding } from '@/api';
@@ -24,30 +23,43 @@ function moveGlassTint(event: PointerEvent<HTMLElement>) {
   );
 }
 
-export function AuthLanding({ brand, children }: { brand: Branding; children: ReactNode }) {
+export function AuthLanding({
+  brand,
+  background,
+  dimBackground = false,
+  children,
+  footer,
+}: {
+  brand: Branding;
+  background: StaticImageData;
+  dimBackground?: boolean;
+  children: ReactNode;
+  footer?: ReactNode;
+}) {
   const isHourTech =
     brand.name === 'HourTech' && (!brand.logoUrl || brand.logoUrl === '/brand/icon.webp');
 
   return (
     <main className={styles.layout}>
-      <Image
-        src={hourTechBackground}
-        className={styles.background}
-        alt=""
-        fill
-        sizes="100vw"
-        preload
-      />
-      <section className={styles.panel} aria-labelledby="auth-title" onPointerMove={moveGlassTint}>
-        <Link href="/login" className={styles.logo} aria-label={brand.name}>
-          {isHourTech ? (
-            <Image src={hourTechLockup} alt="" preload />
-          ) : (
-            <BrandMark branding={brand} />
-          )}
-        </Link>
-        {children}
-      </section>
+      <Image src={background} className={styles.background} alt="" fill sizes="100vw" preload />
+      {dimBackground && <div className={styles.backgroundOverlay} aria-hidden="true" />}
+      <div className="grid w-full min-w-0 justify-items-center">
+        <section
+          className={styles.panel}
+          aria-labelledby="auth-title"
+          onPointerMove={moveGlassTint}
+        >
+          <Link href="/login" className={styles.logo} aria-label={brand.name}>
+            {isHourTech ? (
+              <Image src={hourTechLockup} alt="" preload />
+            ) : (
+              <BrandMark branding={brand} />
+            )}
+          </Link>
+          {children}
+        </section>
+        {footer}
+      </div>
     </main>
   );
 }

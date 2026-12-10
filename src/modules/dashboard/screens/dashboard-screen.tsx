@@ -3,13 +3,11 @@ import Link from 'next/link';
 import { useState } from 'react';
 import {
   ArrowDownLeft,
-  ArrowDownRight,
   ArrowUpRight,
   TrendingDown,
   TrendingUp,
   CircleDollarSign,
   Wallet,
-  Plus,
 } from 'lucide-react';
 import { PageHeading } from '@/components/layout/page-heading';
 import { ChartCard, MetricCard } from '@/components/ui/layered-card';
@@ -37,9 +35,11 @@ import { CashPanel } from '../components/cash-panel';
 export function DashboardScreen({
   query,
   cashflow = false,
+  heading,
 }: {
   query: Record<string, unknown>;
   cashflow?: boolean;
+  heading?: string;
 }) {
   const { company, can, feature, session } = useWorkspace();
   const [comparison, setComparison] = useState(false);
@@ -77,12 +77,7 @@ export function DashboardScreen({
     const TrendIcon = change !== null && change < 0 ? TrendingDown : TrendingUp;
     const favorable = change !== null && (key === 'expensePaid' ? change < 0 : change > 0);
     return (
-      <MetricCard
-        key={key}
-        title={<span title={formula}>{label}</span>}
-        icon={<Icon size={16} />}
-        featured={key === 'incomeReceived'}
-      >
+      <MetricCard key={key} title={<span title={formula}>{label}</span>} icon={<Icon size={16} />}>
         {summary.isPending ? (
           <LoadingState rows={2} />
         ) : summary.isError ? (
@@ -116,11 +111,18 @@ export function DashboardScreen({
       </MetricCard>
     );
   }
+  const stretchOverview = allowed && financial && !cashflow;
   return (
-    <>
+    <div
+      data-layout={stretchOverview ? 'overview' : undefined}
+      className={stretchOverview ? 'flex min-w-0 flex-1 flex-col' : 'contents'}
+    >
       <PageHeading
         eyebrow={cashflow ? 'Financeiro' : 'Visão geral'}
-        title={cashflow ? 'Fluxo de caixa' : `Olá, ${session.user.fullName.trim().split(/\s+/)[0]}`}
+        title={
+          heading ??
+          (cashflow ? 'Fluxo de caixa' : `Olá, ${session.user.fullName.trim().split(/\s+/)[0]}`)
+        }
         actions={
           <>
             {allowed && (
@@ -141,20 +143,6 @@ export function DashboardScreen({
                 aria-expanded={comparison}
               >
                 Comparar empresas
-              </Button>
-            )}
-            {!cashflow && financial && can('financial.write') && (
-              <Button asChild variant="outline">
-                <Link href="/financeiro/transacoes?novo=EXPENSE">
-                  <ArrowDownRight size={17} /> Nova despesa
-                </Link>
-              </Button>
-            )}
-            {!cashflow && commercial && can('sales.write') && (
-              <Button asChild>
-                <Link href="/vendas?novo=1">
-                  <Plus size={17} /> Nova venda
-                </Link>
               </Button>
             )}
           </>
@@ -187,20 +175,20 @@ export function DashboardScreen({
               )}
             </MetricCard>
           )}
-          <div className="dashboard-container @container/dashboard">
+          <div className="dashboard-container @container/dashboard flex min-w-0 flex-1 flex-col">
             {cashflow ? (
               <CashPanel params={params} projected />
             ) : (
               <div
                 className={
                   financial
-                    ? 'dashboard-bento grid min-w-0 grid-cols-1 gap-5'
+                    ? 'dashboard-bento flex min-w-0 flex-1 flex-col gap-5 [&_.layered-title>h2]:text-layered-featured-foreground'
                     : 'list-stack grid gap-4'
                 }
               >
                 {financial && (
                   <>
-                    <div className="overview-kpis grid min-w-0 grid-cols-1 items-stretch gap-4 @min-[480px]/dashboard:grid-cols-2 @min-[800px]/dashboard:grid-cols-3 @min-[1160px]/dashboard:grid-cols-5">
+                    <div className="overview-kpis [&_.layered-body]:py-5 grid min-w-0 grid-cols-1 items-stretch gap-4 @min-[480px]/dashboard:grid-cols-2 @min-[800px]/dashboard:grid-cols-3 @min-[1160px]/dashboard:grid-cols-5">
                       <MetricCard
                         title={<Link href="/financeiro/contas">Saldo disponível</Link>}
                         icon={<Wallet size={16} />}
@@ -226,14 +214,14 @@ export function DashboardScreen({
                           [
                             'openReceivables',
                             'A receber',
-                            '/financeiro/a-receber',
+                            '/financeiro/movimentacoes/a-receber',
                             ArrowDownLeft,
                             alerts.data?.overdueReceivables,
                           ],
                           [
                             'openPayables',
                             'A pagar',
-                            '/financeiro/a-pagar',
+                            '/financeiro/movimentacoes/a-pagar',
                             ArrowUpRight,
                             alerts.data?.overduePayables,
                           ],
@@ -270,7 +258,7 @@ export function DashboardScreen({
                     >
                       {({ area, radar }) => (
                         <>
-                          <div className="overview-chart-row grid min-w-0 grid-cols-1 items-stretch gap-5 @min-[880px]/dashboard:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+                          <div className="overview-chart-row grid min-w-0 grid-cols-1 flex-1 items-stretch gap-4 @min-[880px]/dashboard:grid-cols-2 @min-[1160px]/dashboard:grid-cols-5 @min-[1160px]/dashboard:[&>*:first-child]:col-span-3 @min-[1160px]/dashboard:[&>*:last-child]:col-span-2">
                             {area}
                             <OverviewTransactionTypes params={params} />
                           </div>
@@ -332,6 +320,6 @@ export function DashboardScreen({
           </div>
         </>
       )}
-    </>
+    </div>
   );
 }

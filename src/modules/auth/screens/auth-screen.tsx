@@ -2,6 +2,7 @@
 import { submitAuthentication } from '../services/auth.service';
 import Image from 'next/image';
 import hourTechBackground from '../../../../public/brand/auth-background.webp';
+import loginBackground from '../../../../public/brand/login-background-wall-led.webp';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -37,6 +38,15 @@ const fieldIcons = {
   confirmation: LockKeyhole,
 };
 
+type AccountChoice = { id: string; name: string };
+type AuthResponse = {
+  authenticated?: boolean;
+  workspaceSlug?: string;
+  activeCompanyId?: string;
+  selectionToken?: string;
+  accounts?: AccountChoice[];
+};
+
 export function AuthScreen({
   mode,
   workspace = '',
@@ -52,6 +62,11 @@ export function AuthScreen({
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [error, setError] = useState('');
   const [result, setResult] = useState('');
+  const [accountChoice, setAccountChoice] = useState<{
+    token: string;
+    accounts: AccountChoice[];
+  }>();
+  const [selectingAccount, setSelectingAccount] = useState(false);
   const [idempotency, setIdempotency] = useState<{
     key: string;
     fingerprint: string;
@@ -63,7 +78,7 @@ export function AuthScreen({
   const form = useForm({
     resolver: zodResolver(createAuthSchema(mode, resend)),
     defaultValues: {
-      workspaceSlug: workspace,
+      workspaceSlug: workspace ?? '',
       fullName: '',
       companyName: '',
       email: '',
@@ -72,6 +87,40 @@ export function AuthScreen({
       terms: false,
     },
   });
+  async function enter(data: AuthResponse) {
+    await cache.cancelQueries();
+    cache.clear();
+    const target =
+      data.workspaceSlug === 'almach-platform'
+        ? '/plataforma'
+        : mode === 'register'
+          ? '/configuracao-inicial'
+          : '/dashboard';
+    const company =
+      data.activeCompanyId && /^[0-9a-f-]{36}$/i.test(data.activeCompanyId)
+        ? '?empresa=' + data.activeCompanyId
+        : '';
+    router.replace(target + company);
+  }
+
+  async function chooseAccount(accountId: string) {
+    if (!accountChoice || selectingAccount) return;
+    setSelectingAccount(true);
+    setError('');
+    try {
+      const { data } = await submitAuthentication<AuthResponse>('/auth/select-account', {
+        selectionToken: accountChoice.token,
+        accountId,
+      });
+      if (!data.authenticated) throw new Error('Não foi possível entrar na conta.');
+      await enter(data);
+    } catch (failure) {
+      setAccountChoice(undefined);
+      setError(errorMessage(failure));
+      setSelectingAccount(false);
+    }
+  }
+
   const submit = form.handleSubmit(async (values) => {
     setError('');
     const { workspaceSlug, email, password, fullName, companyName } = values;
@@ -80,7 +129,7 @@ export function AuthScreen({
       return;
     }
     const payloads = {
-      login: { workspaceSlug, email, password },
+      login: { email, password, ...(workspaceSlug ? { workspaceSlug } : {}) },
       register: {
         fullName,
         email,
@@ -102,30 +151,26 @@ export function AuthScreen({
       verify: resend ? { workspaceSlug, email } : { workspaceSlug, token },
     };
     try {
-      const fingerprint = JSON.stringify(payloads[mode]);
-      const key = idempotency?.fingerprint === fingerprint ? idempotency.key : crypto.randomUUID();
-      setIdempotency({ key, fingerprint });
-      const { data } = await submitAuthentication<{
-        authenticated?: boolean;
-        workspaceSlug?: string;
-        activeCompanyId?: string;
-      }>(resend ? '/auth/resend-verification' : endpoints[mode], payloads[mode], {
-        headers: { 'Idempotency-Key': key },
-      });
+      let headers: Record<string, string> | undefined;
+      if (mode === 'register') {
+        const fingerprint = JSON.stringify(payloads.register);
+        const key =
+          idempotency?.fingerprint === fingerprint ? idempotency.key : crypto.randomUUID();
+        setIdempotency({ key, fingerprint });
+        headers = { 'Idempotency-Key': key };
+      }
+      const { data } = await submitAuthentication<AuthResponse>(
+        resend ? '/auth/resend-verification' : endpoints[mode],
+        payloads[mode],
+        { headers },
+      );
       if (data?.authenticated) {
-        await cache.cancelQueries();
-        cache.clear();
-        const target =
-          data.workspaceSlug === 'almach-platform'
-            ? '/plataforma'
-            : mode === 'register'
-              ? '/configuracao-inicial'
-              : '/dashboard';
-        const company =
-          data.activeCompanyId && /^[0-9a-f-]{36}$/i.test(data.activeCompanyId)
-            ? '?empresa=' + data.activeCompanyId
-            : '';
-        router.replace(target + company);
+        await enter(data);
+        return;
+      }
+      if (mode === 'login' && data?.selectionToken && data.accounts?.length) {
+        form.resetField('password');
+        setAccountChoice({ token: data.selectionToken, accounts: data.accounts });
         return;
       }
       const messages = {
@@ -154,11 +199,39 @@ export function AuthScreen({
 
   const formContent = (
     <>
-      <h1 id="auth-title" className={mode === 'login' ? 'sr-only' : undefined}>
-        {configuration.title}
+      <h1 id="auth-title" className={mode === 'login' && !accountChoice ? 'sr-only' : undefined}>
+        {accountChoice ? 'Escolha sua conta' : configuration.title}
       </h1>
-      <p className="auth-subtitle text-muted-foreground">{configuration.subtitle}</p>
-      {result ? (
+      <p className="auth-subtitle text-muted-foreground">
+        {accountChoice ? 'Selecione a conta que você quer acessar.' : configuration.subtitle}
+      </p>
+      {accountChoice ? (
+        <div className="grid gap-3">
+          <ul className="grid max-h-72 gap-2 overflow-y-auto" aria-label="Contas disponíveis">
+            {accountChoice.accounts.map((account) => (
+              <li key={account.id}>
+                <Button
+                  variant="outline"
+                  className="w-full justify-between"
+                  disabled={selectingAccount}
+                  onClick={() => void chooseAccount(account.id)}
+                >
+                  <span className="truncate">{account.name}</span>
+                  <ArrowRight size={16} className="shrink-0" aria-hidden="true" />
+                </Button>
+              </li>
+            ))}
+          </ul>
+          <button
+            type="button"
+            disabled={selectingAccount}
+            className="justify-self-center text-sm text-primary underline underline-offset-4"
+            onClick={() => setAccountChoice(undefined)}
+          >
+            Voltar ao login
+          </button>
+        </div>
+      ) : result ? (
         <div
           className="auth-result mt-6 grid justify-items-start gap-3 rounded-2xl bg-card p-5 [&>svg]:text-success"
           role="status"
@@ -223,15 +296,11 @@ export function AuthScreen({
                       }
                       placeholder={
                         name === 'workspaceSlug'
-                          ? landing
-                            ? 'Identificador da conta'
-                            : 'minha-empresa'
+                          ? 'minha-empresa'
                           : name === 'email'
-                            ? landing
-                              ? 'Seu e-mail'
-                              : 'voce@email.com'
+                            ? 'voce@exemplo.com'
                             : landing && name === 'password'
-                              ? 'Sua senha'
+                              ? 'Digite sua senha'
                               : undefined
                       }
                       maxLength={
@@ -300,13 +369,26 @@ export function AuthScreen({
                 : configuration.action}
             {!landing && <ArrowRight size={17} />}
           </Button>
+          {mode === 'login' && (
+            <div className="grid gap-3">
+              <div className="flex items-center gap-3 text-xs text-muted-foreground before:h-px before:flex-1 before:bg-white/20 after:h-px after:flex-1 after:bg-white/20">
+                ou
+              </div>
+              <button
+                type="button"
+                disabled
+                className="min-h-12 rounded-xl border border-white/25 bg-white/5 text-sm font-medium text-foreground disabled:opacity-70"
+              >
+                Acessar com Google
+              </button>
+            </div>
+          )}
         </form>
       )}
-      <p className="auth-links [&_a+a]:mt-2 [&_a+a]:block pt-3 text-sm text-muted-foreground [&_a]:text-primary">
+      <p className="auth-links pt-3 text-sm text-muted-foreground [&_a]:text-primary">
         {mode === 'login' ? (
           <>
-            Novo por aqui? <Link href="/cadastro">Criar conta</Link>{' '}
-            <Link href="/confirmar-email">Confirme seu e-mail</Link>
+            Novo por aqui? <Link href="/cadastro">Criar conta</Link>
           </>
         ) : mode === 'register' ? (
           <>
@@ -320,7 +402,29 @@ export function AuthScreen({
   );
 
   if (landing) {
-    return <AuthLanding brand={brand}>{formContent}</AuthLanding>;
+    return (
+      <AuthLanding
+        brand={brand}
+        background={mode === 'login' ? loginBackground : hourTechBackground}
+        dimBackground={mode === 'login'}
+        footer={
+          mode === 'login' && (
+            <footer className="mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-xs text-muted-foreground">
+              <p>© {brand.name}. Todos os direitos reservados.</p>
+              <button
+                type="button"
+                disabled
+                className="cursor-default text-primary underline underline-offset-4 whitespace-nowrap"
+              >
+                Termos de uso
+              </button>
+            </footer>
+          )
+        }
+      >
+        {formContent}
+      </AuthLanding>
+    );
   }
 
   return (

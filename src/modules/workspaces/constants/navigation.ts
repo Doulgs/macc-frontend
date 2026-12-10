@@ -1,7 +1,5 @@
 import {
-  ArrowDownLeft,
   ArrowLeftRight,
-  ArrowUpRight,
   Building2,
   CalendarDays,
   ChartNoAxesCombined,
@@ -54,31 +52,10 @@ export const navigation = [
         feature: 'FINANCIAL_CORE',
       },
       {
-        label: 'Transações',
-        href: '/financeiro/transacoes',
+        label: 'Movimentações',
+        href: '/financeiro/movimentacoes',
         icon: ArrowLeftRight,
         permission: 'financial.read',
-        feature: 'FINANCIAL_CORE',
-      },
-      {
-        label: 'Contas a pagar',
-        href: '/financeiro/a-pagar',
-        icon: ArrowUpRight,
-        permission: 'financial.read',
-        feature: 'FINANCIAL_CORE',
-      },
-      {
-        label: 'Contas a receber',
-        href: '/financeiro/a-receber',
-        icon: ArrowDownLeft,
-        permission: 'financial.read',
-        feature: 'FINANCIAL_CORE',
-      },
-      {
-        label: 'Fluxo de caixa',
-        href: '/financeiro/fluxo-de-caixa',
-        icon: ChartNoAxesCombined,
-        permission: 'dashboard.read',
         feature: 'FINANCIAL_CORE',
       },
       {

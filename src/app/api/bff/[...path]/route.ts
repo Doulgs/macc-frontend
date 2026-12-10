@@ -7,10 +7,10 @@ const accessCookie = "almach_access";
 const refreshCookie = "almach_refresh";
 const workspaceCookie = "almach_workspace";
 const publicPosts = new Set([
-  "auth/login", "auth/register", "auth/forgot-password", "auth/reset-password",
+  "auth/login", "auth/select-account", "auth/register", "auth/forgot-password", "auth/reset-password",
   "auth/verify-email", "auth/resend-verification", "invitations/accept",
 ]);
-const establishesSession = new Set(["auth/login", "auth/register", "invitations/accept"]);
+const establishesSession = new Set(["auth/login", "auth/select-account", "auth/register", "invitations/accept"]);
 const protectedResources = new Set([
   "companies", "memberships", "users", "invitations", "financial-accounts",
   "transactions", "transfers", "payables", "receivables", "payments", "financial-categories", "budgets",
@@ -176,6 +176,13 @@ async function proxy(request: NextRequest, { params }: RouteContext) {
 
     if (upstream.ok && establishesSession.has(endpoint)) {
       const data = await upstream.json();
+      if (endpoint === "auth/login" && typeof data?.selectionToken === "string" &&
+        Array.isArray(data.accounts) && data.accounts.length > 1) {
+        return NextResponse.json(
+          { selectionToken: data.selectionToken, accounts: data.accounts.map((account: { id: string; name: string }) => ({ id: account.id, name: account.name })) },
+          { status: upstream.status, headers: { "Cache-Control": "no-store" } },
+        );
+      }
       tokens = readTokens(data);
       if (!tokens && endpoint !== "auth/register") return problem(502, "Resposta de sessão inválida.", correlationId);
       const response = NextResponse.json(tokens

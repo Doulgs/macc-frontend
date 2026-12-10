@@ -112,11 +112,11 @@ export function OverviewAccountCharts({
         />
       ) : (
         <div
-          className="overview-chart-canvas h-[250px] w-full min-w-0"
+          className="overview-chart-canvas relative min-h-[250px] w-full min-w-0 flex-1"
           role="group"
           aria-label="Gráfico de área com degradê das receitas e despesas das contas no período"
         >
-          <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+          <ResponsiveContainer className="absolute inset-0" width="100%" height="100%" minWidth={0}>
             <AreaChart
               data={rows}
               accessibilityLayer
@@ -571,11 +571,16 @@ export function OverviewTransactionTypes({
       ) : (
         <div className="transaction-types-layout grid min-w-0 flex-1 grid-cols-1 items-center gap-4 @min-[500px]/dashboard:grid-cols-[minmax(0,1.25fr)_minmax(145px,1fr)]">
           <div
-            className="transaction-types-chart relative h-[240px] min-w-0"
+            className="transaction-types-chart relative min-h-[240px] min-w-0 self-stretch"
             role="group"
             aria-label={`Distribuição por tipo de ${total} transações. Inclui todos os status.`}
           >
-            <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+            <ResponsiveContainer
+              className="absolute inset-0"
+              width="100%"
+              height="100%"
+              minWidth={0}
+            >
               <PieChart accessibilityLayer>
                 <Tooltip
                   contentStyle={tooltipStyle}

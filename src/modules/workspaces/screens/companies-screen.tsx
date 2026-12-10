@@ -12,24 +12,30 @@ import { type Company } from '@/api';
 import { useWorkspace } from '@/contexts/workspace';
 import { CompanyEditor } from '../components/company-editor';
 
-export function CompaniesScreen({ startCreating = false }: { startCreating?: boolean }) {
+export function CompaniesScreen({
+  startCreating = false,
+  editCompanyId,
+}: {
+  startCreating?: boolean;
+  editCompanyId?: string;
+}) {
   const [search, setSearch] = useState('');
   const { company, session, selectCompany, can } = useWorkspace();
   const cache = useQueryClient();
   const router = useRouter();
   const [editing, setEditing] = useState<Company | null | undefined>(
-    startCreating ? null : undefined,
+    startCreating ? null : session.companies.find(({ id }) => id === editCompanyId),
   );
   const manage = can('companies.manage') || session.membershipRole === 'OWNER';
   async function saved(id: string) {
     setEditing(undefined);
     await cache.invalidateQueries({ queryKey: ['session'] });
-    if (id) await selectCompany(id);
-    if (startCreating) router.replace('/configuracoes/empresa');
+    if (id && editing === null) await selectCompany(id);
+    if (startCreating || editCompanyId) router.replace('/configuracoes/empresa');
   }
   function close() {
     setEditing(undefined);
-    if (startCreating) router.replace('/configuracoes/empresa');
+    if (startCreating || editCompanyId) router.replace('/configuracoes/empresa');
   }
   return (
     <section data-layout="list-page" className="flex min-h-0 flex-col lg:h-full">

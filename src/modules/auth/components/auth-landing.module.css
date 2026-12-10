@@ -26,6 +26,15 @@
   pointer-events: none;
 }
 
+.backgroundOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: rgb(0 0 0 / 45%);
+  backdrop-filter: blur(12px);
+}
+
 .logo {
   display: flex;
   justify-content: center;
@@ -139,15 +148,6 @@
 .panel :global(.field) label {
   color: var(--hourtech-text);
   font-size: 0.82rem;
-}
-
-.panel h1:global(.sr-only) ~ form :global(.field) label {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 
 .panel :global(.auth-input-wrap) {

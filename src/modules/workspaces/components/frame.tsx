@@ -7,7 +7,7 @@ import { BrandMark, useBranding } from '@/modules/branding';
 import { usePreferences } from '@/stores/preferences.store';
 import { cn } from '@/utils';
 import { useWorkspace } from '@/contexts/workspace';
-import { Bell, PanelLeftClose, PanelLeftOpen, Menu, Search, X } from 'lucide-react';
+import { PanelLeftClose, PanelLeftOpen, Menu, Search, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Dialog as Sheet } from 'radix-ui';
@@ -15,6 +15,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { subscribeCompactViewport } from '../utils/subscribe-compact-viewport';
 import { compactViewport } from '../constants/workspace-shell.constants';
 import { visibleNavigation } from '../utils/visible-navigation';
+import { NotificationsPopover } from '@/modules/notifications';
 import { CompanySwitcher } from './company-switcher';
 import { NavigationModule } from './navigation-module';
 import { AccountMenu } from './account-menu';
@@ -152,7 +153,7 @@ export function Frame({
             </Sheet.Close>
           )}
         </div>
-        <CompanySwitcher company={company} compact={compact} />
+        {!compact && <CompanySwitcher company={company} />}
         <nav
           className="navigation grid min-h-0 flex-1 content-start gap-6 overflow-y-auto px-0.5"
           aria-label="Navegação principal"
@@ -203,7 +204,7 @@ export function Frame({
         </Sheet.Portal>
         <div className="app-main flex min-h-0 min-w-0 flex-col">
           <header className="app-header sticky top-0 z-20 flex min-h-[var(--header-height)] shrink-0 items-center justify-between gap-3 bg-sidebar px-4 py-3 text-sidebar-foreground [--ring:var(--sidebar-ring)] sm:px-5 lg:pr-6 lg:pl-0">
-            <div className="header-left flex min-w-0 flex-1 items-center gap-2 dark:lg:ml-6">
+            <div className="header-left flex min-w-0 flex-1 items-center gap-2">
               <Sheet.Trigger asChild>
                 <Button
                   variant="ghost"
@@ -232,13 +233,7 @@ export function Frame({
               </Button>
             </div>
             <div className="header-right flex shrink-0 items-center gap-2 sm:gap-3">
-              <Link
-                href="/notificacoes"
-                aria-label="Notificações"
-                className="inline-flex size-12 min-h-12 items-center justify-center rounded-2xl bg-sidebar-accent text-sidebar-foreground transition-colors hover:bg-sidebar-border motion-reduce:transition-none"
-              >
-                <Bell size={21} aria-hidden="true" />
-              </Link>
+              <NotificationsPopover />
               <AccountMenu initials={initials} logout={logout} />
             </div>
           </header>
@@ -248,7 +243,7 @@ export function Frame({
             className="app-surface min-h-0 min-w-0 flex-1 rounded-tl-[28px] bg-background outline-offset-[-3px] lg:overflow-auto"
             tabIndex={-1}
           >
-            <div className="app-content mx-auto w-full max-w-[1920px] p-4 sm:p-5 lg:p-6 lg:has-[[data-layout=list-page]]:h-full">
+            <div className="app-content mx-auto w-full max-w-[1920px] p-4 sm:p-5 lg:p-6 lg:has-[[data-layout=list-page]]:h-full lg:has-[[data-layout=overview]]:flex lg:has-[[data-layout=overview]]:min-h-full lg:has-[[data-layout=overview]]:flex-col">
               {children}
             </div>
           </main>

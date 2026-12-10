@@ -30,10 +30,12 @@ export function ResourceScreen({
   resource,
   initialCreate,
   queryFilters,
+  heading,
 }: {
   resource: string;
   initialCreate?: string;
   queryFilters?: Record<string, unknown>;
+  heading?: string;
 }) {
   const spec = resources[resource];
   const { company, can, feature } = useWorkspace();
@@ -206,7 +208,7 @@ export function ResourceScreen({
     <section data-layout="list-page" className="flex min-h-0 flex-col lg:h-full">
       <PageHeading
         eyebrow={spec.group}
-        title={spec.title}
+        title={heading ?? spec.title}
         actions={
           <>
             {resource === 'accounts' && can('transfers.create') && (

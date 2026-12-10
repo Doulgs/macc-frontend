@@ -8,7 +8,7 @@ export const modes: Record<
     title: 'Entrar',
     subtitle: 'Gestão completa para sua empresa.',
     action: 'Entrar',
-    fields: ['workspaceSlug', 'email', 'password'],
+    fields: ['email', 'password'],
   },
   register: {
     title: 'Criar conta',
