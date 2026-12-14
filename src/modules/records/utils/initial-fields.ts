@@ -14,7 +14,7 @@ export function initialFields(
       const value = row?.[field.key];
       return [
         prefix + field.key,
-        typeof value === 'string' || typeof value === 'number'
+        typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean'
           ? String(value).slice(0, field.type === 'date' ? 10 : undefined)
           : field.default === 'today'
             ? civilDate(new Date(), timezone)

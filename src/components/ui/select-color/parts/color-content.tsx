@@ -11,9 +11,10 @@ export function ColorContent({
   onValueChange,
   onClose,
   allowClear,
+  live = false,
 }: SelectColorProps & { onClose: () => void }) {
   const [hsv, setHsv] = useState<[number, number, number]>(() =>
-    rgbToHsv(...hexToRgb(normalizeHex(value) || '#00e5b0')),
+    rgbToHsv(...hexToRgb(value)),
   );
   const [hue, sat, val] = hsv;
   const rgb = hsvToRgb(hue, sat, val);
@@ -21,26 +22,59 @@ export function ColorContent({
   const [hex, setHex] = useState(draft);
   const [copied, setCopied] = useState('');
   const [error, setError] = useState('');
-  function change(h: number, s: number, v: number) {
-    const next = rgbToHex(...hsvToRgb(h, s, v));
-    setHsv([h, s, v]);
+  const normalizedHex = normalizeHex(hex);
+
+  function updateHex(next: string) {
     setHex(next);
     setError('');
     setCopied('');
   }
+
+  function change(h: number, s: number, v: number) {
+    const next = rgbToHex(...hsvToRgb(h, s, v));
+    setHsv([h, s, v]);
+    updateHex(next);
+    if (live) onValueChange(next);
+  }
+
+  function clear() {
+    onValueChange('');
+    if (live) {
+      const defaultRgb = hexToRgb('');
+      setHsv(rgbToHsv(...defaultRgb));
+      updateHex(rgbToHex(...defaultRgb));
+    } else {
+      onClose();
+    }
+  }
+
+  async function copy(format: string, output: string) {
+    try {
+      await navigator.clipboard.writeText(output);
+      setCopied(format);
+      toast.success(format + ' copiado.');
+    } catch {
+      toast.error('Não foi possível copiar a cor.');
+    }
+  }
+
   function apply() {
-    const normalized = normalizeHex(hex);
-    if (!normalized) {
+    if (!normalizedHex) {
       setError('Informe uma cor HEX com seis dígitos.');
       return;
     }
-    onValueChange(normalized);
+    onValueChange(normalizedHex);
     onClose();
   }
   return (
     <div className="w-[min(380px,calc(100vw-24px))]">
       <header className="flex items-center justify-between border-b border-border/50 px-4 py-3">
         <h3 className="text-sm font-semibold">Seletor de cores</h3>
+        {live && allowClear && (
+          <Button type="button" variant="link" onClick={clear}>
+            Redefinir
+          </Button>
+        )}
       </header>
       <div className="space-y-4 bg-modal-body p-4">
         <div
@@ -79,17 +113,35 @@ export function ColorContent({
         </Field>
         <Field label="Cor HEX" error={error}>
           {(props) => (
-            <Input
-              {...props}
-              value={hex}
-              onChange={(event) => {
-                setHex(event.target.value);
-                setError('');
-                setCopied('');
-                const normalized = normalizeHex(event.target.value);
-                if (normalized) setHsv(rgbToHsv(...hexToRgb(normalized)));
-              }}
-            />
+            <div className="relative">
+              <Input
+                {...props}
+                className="pr-12"
+                value={hex}
+                onChange={(event) => {
+                  const next = event.target.value;
+                  updateHex(next);
+                  const normalized = normalizeHex(next);
+                  if (!normalized) return;
+                  setHsv(rgbToHsv(...hexToRgb(normalized)));
+                  if (live) onValueChange(normalized);
+                }}
+              />
+              <Button
+                type="button"
+                variant="link"
+                size="icon"
+                aria-label="Copiar código HEX"
+                title="Copiar código HEX"
+                className="absolute right-1 top-1/2 -translate-y-1/2"
+                disabled={!normalizedHex}
+                onClick={() => {
+                  if (normalizedHex) void copy('HEX', normalizedHex.toUpperCase());
+                }}
+              >
+                {copied === 'HEX' ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+              </Button>
+            </div>
           )}
         </Field>
         <div className="grid grid-cols-2 gap-2">
@@ -99,15 +151,7 @@ export function ColorContent({
           ].map(([format, output]) => (
             <button key={format} type="button" aria-label={'Copiar ' + format + ' ' + output}
               className="min-w-0 rounded-lg border border-border bg-card p-2 text-left text-xs hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
-              onClick={async () => {
-                try {
-                  await navigator.clipboard.writeText(output);
-                  setCopied(format);
-                  toast.success(format + ' copiado.');
-                } catch {
-                  setError('Não foi possível copiar a cor.');
-                }
-              }}>
+              onClick={() => void copy(format, output)}>
               <span className="flex items-center justify-between gap-1 text-muted-foreground">
                 {format}
                 {copied === format ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
@@ -117,26 +161,21 @@ export function ColorContent({
           ))}
         </div>
       </div>
-      <footer className="flex items-center justify-end gap-2 border-t border-border/50 p-4">
-        {allowClear && (
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={() => {
-              onValueChange('');
-              onClose();
-            }}
-          >
-            Limpar
+      {!live && (
+        <footer className="flex items-center justify-end gap-2 border-t border-border/50 p-4">
+          {allowClear && (
+            <Button type="button" variant="ghost" onClick={clear}>
+              Limpar
+            </Button>
+          )}
+          <Button type="button" variant="ghost" onClick={onClose}>
+            Cancelar
           </Button>
-        )}
-        <Button type="button" variant="ghost" onClick={onClose}>
-          Cancelar
-        </Button>
-        <Button type="button" onClick={apply}>
-          Confirmar
-        </Button>
-      </footer>
+          <Button type="button" onClick={apply}>
+            Confirmar
+          </Button>
+        </footer>
+      )}
     </div>
   );
 }

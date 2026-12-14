@@ -1,7 +1,6 @@
-import { ResourceScreen } from "@/modules/records";
+import { permanentRedirect } from "next/navigation";
 
-export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const query = await searchParams;
-  const { novo } = query;
-  return <ResourceScreen resource="catalog" initialCreate={typeof novo === "string" ? novo : undefined} queryFilters={query} key={JSON.stringify(query)} />;
+// The catalog was split into products and services; old links land on products.
+export default function Page() {
+  permanentRedirect("/produtos");
 }

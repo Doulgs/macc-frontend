@@ -9,5 +9,4 @@ export type Filters = {
   endDate: string;
   type: string;
   financialAccountId: string;
-  categoryId: string;
 };

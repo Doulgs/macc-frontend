@@ -15,7 +15,7 @@ export function parseFilters(
     !Number.isNaN(Date.parse(value(key)))
       ? value(key)
       : '';
-  const id = (key: 'financialAccountId' | 'categoryId') =>
+  const id = (key: 'financialAccountId') =>
     isDomainId(value(key)) ? value(key) : '';
   const startDate = date('startDate');
   const endDate = date('endDate');
@@ -27,6 +27,5 @@ export function parseFilters(
     startDate: ordered ? startDate : '',
     endDate: ordered ? endDate : '',
     financialAccountId: spec.accountFilter ? id('financialAccountId') : '',
-    categoryId: spec.categoryFilter ? id('categoryId') : '',
   };
 }

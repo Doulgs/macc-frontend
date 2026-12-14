@@ -7,4 +7,5 @@ export type SelectColorProps = {
   name?: string;
   id?: string;
   allowClear?: boolean;
+  live?: boolean;
 };

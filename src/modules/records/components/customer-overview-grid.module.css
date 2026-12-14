@@ -1,0 +1,27 @@
+.personalizing :global(.grid-stack-item > .ui-resizable-se) {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  aspect-ratio: 1;
+  padding: 0;
+  bottom: calc(var(--gs-item-margin-bottom) + 4px);
+  right: calc(var(--gs-item-margin-right) + 4px);
+  place-items: center;
+  transform: none;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--primary);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 18%);
+}
+
+.personalizing :global(.grid-stack-item > .ui-resizable-se)::after {
+  content: '⤡';
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.personalizing :global(.grid-stack-item > .ui-resizable-se:hover) {
+  border-color: var(--primary);
+}

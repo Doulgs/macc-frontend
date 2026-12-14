@@ -7,5 +7,4 @@ export const emptyFilters: Filters = {
   endDate: '',
   type: '',
   financialAccountId: '',
-  categoryId: '',
 };

@@ -1,3 +1,4 @@
+import { customerPersonTypes } from './customer-profile.constants';
 import {
   type ColumnSpec,
   type FieldSpec,
@@ -61,13 +62,6 @@ export const account: FieldSpec = {
   required: true,
 };
 
-export const category: FieldSpec = {
-  key: 'categoryId',
-  label: 'Categoria',
-  type: 'select',
-  resource: '/financial-categories',
-};
-
 export const customer: FieldSpec = {
   key: 'customerId',
   label: 'Cliente',
@@ -99,18 +93,9 @@ export const accountFields: FieldSpec[] = [
   { key: 'initialBalance', label: 'Saldo inicial', type: 'amount', default: '0', zero: true },
 ];
 
-export const categoryFields: FieldSpec[] = [
-  name,
-  {
-    key: 'kind', label: 'Tipo', type: 'select', required: true, default: 'GENERAL',
-    options: [{ value: 'GENERAL', label: 'Geral' }, ...transactionTypes],
-  },
-  ...appearanceFields,
-  { key: 'description', label: 'Descrição', type: 'textarea', full: true, max: 500 },
-];
-
 export const customerFields: FieldSpec[] = [
   name,
+  { key: 'personType', label: 'Tipo de pessoa', type: 'select', options: customerPersonTypes },
   { key: 'email', label: 'E-mail', type: 'email' },
   { key: 'phone', label: 'Telefone' },
   {
@@ -131,6 +116,30 @@ export const catalogFields: FieldSpec[] = [
   { key: 'unit', label: 'Unidade' },
   { key: 'basePrice', label: 'Preço base', type: 'amount', required: true, zero: true },
 ];
+
+// Products and services share the catalog endpoint; each screen lists one kind.
+function catalogResource(kind: 'PRODUCT' | 'SERVICE', title: string, createLabel: string, itemLabel: string): ResourceSpec {
+  return {
+    path: '/catalog-items',
+    group: 'Cadastros',
+    feature: 'SALES',
+    title,
+    createLabel,
+    read: 'catalog.read',
+    write: 'catalog.write',
+    fields: catalogFields,
+    editFields: [...catalogFields, activeStatus],
+    statuses: activeStatuses,
+    fixedFilters: { kind },
+    columns: [
+      { key: 'name', label: itemLabel },
+      { key: 'sku', label: 'SKU' },
+      { key: 'unit', label: 'Unidade' },
+      { key: 'basePrice', label: 'Preço base', type: 'money' },
+      status,
+    ],
+  };
+}
 
 export const resources: Record<string, ResourceSpec> = {
   accounts: {
@@ -174,7 +183,6 @@ export const resources: Record<string, ResourceSpec> = {
     dateFilter: true,
     typeFilter: transactionTypes,
     accountFilter: true,
-    categoryFilter: true,
     fields: [
       {
         key: 'type',
@@ -187,7 +195,6 @@ export const resources: Record<string, ResourceSpec> = {
       date,
       description,
       account,
-      { ...category, required: true },
       amount,
     ],
     columns: [
@@ -195,7 +202,6 @@ export const resources: Record<string, ResourceSpec> = {
       { key: 'description', label: 'Descrição', type: 'link' },
       { key: 'type', label: 'Tipo', type: 'kind' },
       { key: 'financialAccountName', label: 'Conta' },
-      { key: 'categoryName', label: 'Categoria' },
       { key: 'amount', label: 'Valor', type: 'money' },
       status,
     ],
@@ -225,26 +231,6 @@ export const resources: Record<string, ResourceSpec> = {
   },
   payables: obligation(false),
   receivables: obligation(true),
-  categories: {
-    path: '/categories',
-    group: 'Configurações',
-    title: 'Categorias',
-    createLabel: 'Nova categoria',
-    read: 'financial.read',
-    write: 'financial.write',
-    fields: [...categoryFields, { ...category, resource: '/categories', key: 'parentId', label: 'Categoria pai' }],
-    editFields: [
-      ...categoryFields,
-      { ...category, resource: '/categories', key: 'parentId', label: 'Categoria pai' },
-      activeStatus,
-    ],
-    statuses: activeStatuses,
-    columns: [
-      { key: 'name', label: 'Categoria' },
-      { key: 'kind', label: 'Tipo', type: 'kind' },
-      status,
-    ],
-  },
   customers: {
     path: '/customers',
     group: 'Cadastros',
@@ -254,7 +240,8 @@ export const resources: Record<string, ResourceSpec> = {
     detailRoute: '/clientes',
     read: 'customer.read',
     write: 'customer.write',
-    fields: customerFields,
+    fields: customerFields.map((field) =>
+      field.key === 'personType' ? { ...field, required: true } : field),
     editFields: [...customerFields, activeStatus],
     statuses: activeStatuses,
     columns: [
@@ -264,25 +251,8 @@ export const resources: Record<string, ResourceSpec> = {
       status,
     ],
   },
-  catalog: {
-    path: '/catalog-items',
-    group: 'Cadastros',
-    feature: 'SALES',
-    title: 'Produtos',
-    createLabel: 'Novo item',
-    read: 'catalog.read',
-    write: 'catalog.write',
-    fields: catalogFields,
-    editFields: [...catalogFields, activeStatus],
-    statuses: activeStatuses,
-    columns: [
-      { key: 'name', label: 'Item' },
-      { key: 'kind', label: 'Tipo', type: 'kind' },
-      { key: 'sku', label: 'SKU' },
-      { key: 'basePrice', label: 'Preço base', type: 'money' },
-      status,
-    ],
-  },
+  products: catalogResource('PRODUCT', 'Produtos', 'Novo produto', 'Produto'),
+  services: catalogResource('SERVICE', 'Serviços', 'Novo serviço', 'Serviço'),
   budgets: {
     path: '/budgets',
     group: 'Planejamento',
@@ -420,7 +390,6 @@ export const transferFields: FieldSpec[] = [
 ];
 
 export const budgetLineFields: FieldSpec[] = [
-  { ...category, params: { kind: 'EXPENSE' }, required: true },
   { key: 'limitAmount', label: 'Limite', type: 'amount', required: true },
   {
     key: 'alertPercentage',
@@ -447,6 +416,8 @@ export const labels: Record<string, string> = Object.fromEntries(
     ...paymentStatuses,
     ...transactionStatuses,
     ...transactionTypes,
+    { value: 'WON', label: 'Ganha' },
+    { value: 'LOST', label: 'Perdida' },
     { value: 'GENERAL', label: 'Geral' },
     ...accountTypes,
     ...catalogTypes,
@@ -473,7 +444,6 @@ function obligation(receive: boolean): ResourceSpec {
       receive ? customer : { key: 'supplierName', label: 'Fornecedor' },
       { key: 'originalAmount', label: 'Valor original', type: 'amount', required: true },
       { key: 'dueDate', label: 'Vencimento', type: 'date', default: 'today', required: true },
-      { ...category, params: { kind: receive ? 'INCOME' : 'EXPENSE' } },
     ],
     statuses: paymentStatuses,
     dateFilter: true,

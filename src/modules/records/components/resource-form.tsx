@@ -1,7 +1,7 @@
 'use client';
 import { saveRecord } from '../services/records.service';
 import { useRef, useState } from 'react';
-import { Plus, Tag, Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { IconPicker, PickerIcon } from '@/components/ui/icon-picker';
 import { ColorPicker } from '@/components/ui/color-picker';
@@ -85,16 +85,22 @@ export function ResourceForm({
     const payload: Payload = parseFields(fields, values, '', validation);
     if (method === 'patch') {
       for (const field of fields) {
-        if (field.type === 'icon' || field.type === 'color' ||
-            (path.startsWith('/categories/') && field.key === 'description')) {
+        if (field.type === 'icon' || field.type === 'color') {
           payload[field.key] = values[field.key]?.trim() ?? '';
         }
+      }
+    }
+    if (method === 'patch' && /^\/customers\/[^/]+\/profile\//.test(path)) {
+      for (const field of fields) {
+        if (!(field.key in payload) && !values[field.key]?.trim()) payload[field.key] = null;
       }
     }
     if (collection) {
       payload[collection] = lines.map((index) => {
         const prefix = index + '.';
         const item = parseFields(collectionFields, values, prefix, validation);
+        const legacyCategory = existingItems[index]?.categoryId;
+        if (collection === 'lines' && typeof legacyCategory === 'string') item.categoryId = legacyCategory;
         if (collection === 'items' && !item.catalogItemId) {
           if (!item.description)
             validation[prefix + 'description'] = 'Informe uma descrição ou selecione um item.';
@@ -161,22 +167,15 @@ export function ResourceForm({
   }
 
   function renderField(spec: FieldSpec, prefix = '') {
-    const selectedKind = values.kind || values.type;
-    const categoryField = (spec.resource === '/categories' || spec.resource === '/financial-categories') && !spec.params && selectedKind;
-    const field = categoryField ? { ...spec, params: { kind: selectedKind } } : spec;
     const key = prefix + spec.key;
     return (
       <ResourceField
         key={key}
-        spec={field}
+        spec={spec}
         prefix={prefix}
         error={errors[key]}
         value={values[key]}
-        onChange={(value) => {
-          setValue(key, value);
-          if (spec.key === 'type' && path === '/transactions') setValue('categoryId', '');
-          if (spec.key === 'kind' && path === '/categories') setValue('parentId', '');
-        }}
+        onChange={(value) => setValue(key, value)}
       />
     );
   }
@@ -189,11 +188,11 @@ export function ResourceForm({
       open
       onOpenChange={onClose}
       title={title}
-      icon={values.icon ? <PickerIcon value={values.icon} /> : (path === '/categories' || path.startsWith('/categories/')) ? <Tag /> : undefined}
+      icon={values.icon ? <PickerIcon value={values.icon} /> : undefined}
       iconColor={values.color}
       headerActions={appearanceFields.length > 0 && appearanceFields.map((field) => {
         const Picker = field.type === 'icon' ? IconPicker : ColorPicker;
-        return <Picker key={field.key} iconOnly disabled={busy} allowClear
+        return <Picker key={field.key} iconOnly live disabled={busy} allowClear
           value={values[field.key] ?? ''} onValueChange={(value) => setValue(field.key, value)} />;
       })}
       description={
@@ -223,7 +222,7 @@ export function ResourceForm({
                   key={index}
                 >
                   <legend>
-                    {collection === 'items' ? 'Item' : 'Categoria'} {position + 1}
+                    {collection === 'items' ? 'Item ' + (position + 1) : String(existingItems[index]?.categoryName ?? 'Despesas sem categoria')}
                   </legend>
                   <div className="form-grid grid grid-cols-1 gap-4 sm:grid-cols-2">
                     {collectionFields.map((field) => renderField(field, index + '.'))}
@@ -243,11 +242,12 @@ export function ResourceForm({
                 type="button"
                 variant="outline"
                 size="small"
-                disabled={lines.length >= 100}
+                disabled={lines.length >= 100 || (collection === 'lines' &&
+                  lines.some((index) => !existingItems[index]?.categoryId))}
                 onClick={addLine}
               >
                 <Plus size={16} />{' '}
-                {collection === 'items' ? 'Adicionar item' : 'Adicionar categoria'}
+                {collection === 'items' ? 'Adicionar item' : 'Adicionar limite sem categoria'}
               </Button>
             </>
           )}

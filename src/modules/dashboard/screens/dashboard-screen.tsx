@@ -12,7 +12,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { PageHeading } from '@/components/layout/page-heading';
-import { ChartCard, MetricCard } from '@/components/ui/layered-card';
+import { MetricCard } from '@/components/ui/layered-card';
 import { Button } from '@/components/ui/button';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/feedback';
 import { normalizePage, type ApiPage, type ApiRow } from '@/api';
@@ -21,12 +21,11 @@ import { useScopedQuery, useWorkspace } from '@/contexts/workspace';
 import { EntityTable } from '@/modules/records';
 import { resources } from '@/modules/records';
 import { PeriodFilters, resolvePeriod } from '../components/period-picker';
-import { type Summary, type Category, type Alerts } from '../types/dashboard-screen.types';
+import { type Summary, type Alerts } from '../types/dashboard-screen.types';
 import {
   metrics,
   OverviewAccountCharts,
   OverviewTransactionTypes,
-  OverviewExpensePie,
   OverviewUserRadar,
 } from '../components/dashboard-charts';
 import { delta } from '../utils/delta';
@@ -59,9 +58,6 @@ export function DashboardScreen({
   const summary = useScopedQuery<Summary>('/dashboard/summary', params, {
     enabled: allowed && !cashflow,
   });
-  const categories = useScopedQuery<Category[]>('/dashboard/categories', params, {
-    enabled: financial && !cashflow,
-  });
   const alerts = useScopedQuery<Alerts>('/dashboard/alerts', params, {
     enabled: financial && !cashflow,
   });
@@ -73,9 +69,6 @@ export function DashboardScreen({
 
   const data = summary.data;
   const salesList = recentSales.data ? normalizePage(recentSales.data).items : [];
-  const expenseCategories = (categories.data ?? [])
-    .filter((category) => Number(category.expense) > 0)
-    .sort((a, b) => Number(b.expense) - Number(a.expense));
   function renderMetric({ key, label, Icon, formula }: (typeof metrics)[number]) {
     const change = data ? delta(data[key], data.previous?.[key]) : null;
     const TrendIcon = change !== null && change < 0 ? TrendingDown : TrendingUp;
@@ -267,25 +260,7 @@ export function DashboardScreen({
                             {area}
                             <OverviewTransactionTypes params={params} />
                           </div>
-                          <div className="overview-bottom-row grid min-w-0 grid-cols-1 items-stretch gap-5 @min-[680px]/dashboard:grid-cols-2 @min-[1160px]/dashboard:grid-cols-3">
-                            <ChartCard
-                              className="overview-expenses"
-                              title="Despesas por categoria"
-                              description="Participação no total de despesas liquidadas"
-                            >
-                              {categories.isPending ? (
-                                <LoadingState rows={5} />
-                              ) : categories.isError ? (
-                                <ErrorState
-                                  error={categories.error}
-                                  retry={() => void categories.refetch()}
-                                />
-                              ) : !expenseCategories.length ? (
-                                <EmptyState title="Sem despesas classificadas" />
-                              ) : (
-                                <OverviewExpensePie categories={expenseCategories} />
-                              )}
-                            </ChartCard>
+                          <div className="overview-bottom-row grid min-w-0 grid-cols-1 items-stretch gap-5 @min-[680px]/dashboard:grid-cols-2">
                             {radar}
                             <OverviewUserRadar params={params} />
                           </div>

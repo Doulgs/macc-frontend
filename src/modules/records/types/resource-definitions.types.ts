@@ -48,5 +48,6 @@ export type ResourceSpec = {
   dateFilter?: boolean;
   typeFilter?: Option[];
   accountFilter?: boolean;
-  categoryFilter?: boolean;
+  /** Filters always applied to the list and used as defaults for new records, e.g. one catalog kind. */
+  fixedFilters?: Record<string, string>;
 };

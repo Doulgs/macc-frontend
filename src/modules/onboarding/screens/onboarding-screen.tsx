@@ -23,11 +23,6 @@ export function OnboardingScreen() {
     { size: 1 },
     { enabled: financialEnabled },
   );
-  const categories = useScopedQuery<ApiPage<ApiRow> | ApiRow[]>(
-    '/categories',
-    { size: 1 },
-    { enabled: financialEnabled },
-  );
   const emailVerified = !!session.user.emailVerifiedAt;
   const resend = useMutation({
     mutationFn: () =>
@@ -118,18 +113,6 @@ export function OnboardingScreen() {
                     <Link href="/financeiro/contas">Consultar contas</Link>
                   </Button>
                 )}
-              </li>
-              <li>
-                <div>
-                  <strong>4. Revise suas categorias</strong>
-                  <small>Separe receitas e despesas para acompanhar os relatórios.</small>
-                </div>
-                <div className="page-actions flex w-full flex-wrap items-center gap-2 xl:w-auto">
-                  {count(categories.data) > 0 && <Ready />}
-                  <Button asChild variant="outline" size="small">
-                    <Link href="/configuracoes/categorias">Ver categorias</Link>
-                  </Button>
-                </div>
               </li>
             </>
           )}

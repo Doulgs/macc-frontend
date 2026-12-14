@@ -22,7 +22,6 @@ import {
   type PieSectorShapeProps,
 } from 'recharts';
 import { ChartCard } from '@/components/ui/layered-card';
-import { ChartData } from '@/components/ui/chart-data';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/feedback';
 import { getScoped } from '@/api';
 import { useScopedQuery, useWorkspace } from '@/contexts/workspace';
@@ -99,7 +98,6 @@ export function OverviewAccountCharts({
     <ChartCard
       className="overview-area"
       title="Receitas e despesas"
-      description="Evolução das contas financeiras no período"
     >
       {cash.isPending ? (
         <LoadingState rows={6} />
@@ -185,26 +183,13 @@ export function OverviewAccountCharts({
           </ResponsiveContainer>
         </div>
       )}
-      {hasCash && (
-        <>
-          <SeriesLegend />
-          <ChartData
-            columns={['Data', 'Receitas', 'Despesas']}
-            rows={rows.map((row) => [
-              dateLabel(row.date),
-              money(row.income, workspace.currency),
-              money(row.expense, workspace.currency),
-            ])}
-          />
-        </>
-      )}
+      {hasCash && <SeriesLegend />}
     </ChartCard>
   );
   const radarCard = (
     <ChartCard
       className="overview-radar"
-      title="Movimentação por conta"
-      description="Receitas e despesas distribuídas entre as contas"
+      title="Receitas e despesas distribuídas entre as contas"
       actions={<span>{accounts?.length ?? 0} contas</span>}
     >
       {accountsError ? (
@@ -269,139 +254,10 @@ export function OverviewAccountCharts({
           </ResponsiveContainer>
         </div>
       )}
-      {hasRadar && (
-        <>
-          <SeriesLegend />
-          <ChartData
-            columns={['Conta', 'Receitas', 'Despesas']}
-            rows={radar.map((row) => [
-              row.fullName,
-              money(row.income, workspace.currency),
-              money(row.expense, workspace.currency),
-            ])}
-          />
-        </>
-      )}
+      {hasRadar && <SeriesLegend />}
     </ChartCard>
   );
   return children({ area, radar: radarCard });
-}
-
-export function OverviewExpensePie({
-  categories,
-}: {
-  categories: { categoryId?: string; name: string; expense: string }[];
-}) {
-  const { workspace } = useWorkspace();
-  const [selected, setSelected] = useState<string | null>(null);
-  const sorted = categories
-    .filter((item) => new Decimal(item.expense).gt(0))
-    .toSorted((a, b) => new Decimal(b.expense).cmp(a.expense));
-  const grouped =
-    sorted.length > 6
-      ? [
-          ...sorted.slice(0, 5),
-          {
-            name: 'Outras',
-            expense: sorted
-              .slice(5)
-              .reduce((sum, item) => sum.plus(item.expense), new Decimal(0))
-              .toString(),
-          },
-        ]
-      : sorted;
-  const data = grouped.map((item, index) => ({
-    name: item.name,
-    key: item.categoryId ?? item.name,
-    value: Number(item.expense),
-    fill: selected && selected !== (item.categoryId ?? item.name) ? 'var(--muted)' : palette[index],
-  }));
-  const total = sorted.reduce((sum, item) => sum.plus(item.expense), new Decimal(0));
-  const active = data.find((item) => item.key === selected);
-  return (
-    <>
-      <div
-        className="overview-pie-canvas h-[230px] w-full min-w-0"
-        role="group"
-        aria-label={`Pizza de despesas por categoria. Total: ${money(total.toString(), workspace.currency)}. Clique em uma fatia para destacar.`}
-      >
-        <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-          <PieChart accessibilityLayer>
-            <Tooltip
-              contentStyle={tooltipStyle}
-              formatter={(value) => money(value, workspace.currency)}
-            />
-            <Pie
-              data={data}
-              dataKey="value"
-              nameKey="name"
-              outerRadius="76%"
-              stroke="var(--card)"
-              strokeWidth={2}
-              isAnimationActive={false}
-              label={({ x, y, cx, percent }) => (
-                <text
-                  x={x}
-                  y={y}
-                  textAnchor={Number(x) > Number(cx) ? 'start' : 'end'}
-                  fill="var(--foreground)"
-                  fontSize={12}
-                >
-                  {((percent ?? 0) * 100).toLocaleString('pt-BR', {
-                    maximumFractionDigits: 1,
-                  })}
-                  %
-                </text>
-              )}
-              onClick={(_, index) => {
-                const key = data[index]?.key;
-                if (key) setSelected((current) => (current === key ? null : key));
-              }}
-            />
-          </PieChart>
-        </ResponsiveContainer>
-      </div>
-      <ul className="mt-1 grid gap-1" aria-label="Categorias de despesas">
-        {grouped.map((item, index) => (
-          <li key={item.categoryId ?? item.name}>
-            <button
-              type="button"
-              aria-pressed={selected === (item.categoryId ?? item.name)}
-              onClick={() =>
-                setSelected((current) =>
-                  current === (item.categoryId ?? item.name)
-                    ? null
-                    : (item.categoryId ?? item.name),
-                )
-              }
-              className="flex w-full items-start gap-2 rounded-lg px-2 py-1.5 text-left text-xs hover:bg-surface-subtle"
-            >
-              <i
-                className="mt-1 size-2 shrink-0 rounded-sm"
-                style={{ background: palette[index] }}
-                aria-hidden="true"
-              />
-              <span className="min-w-0 flex-1 break-words text-muted-foreground">{item.name}</span>
-              <span className="shrink-0 tabular-nums">{money(item.expense, workspace.currency)}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
-      {sorted.length > 6 && (
-        <ChartData
-          columns={['Categoria', 'Despesas']}
-          rows={sorted.map((item) => [item.name, money(item.expense, workspace.currency)])}
-        />
-      )}
-      <div
-        className="overview-pie-total flex flex-wrap items-center justify-between gap-2 border-b border-border py-3 text-xs [&>span]:text-muted-foreground [&>strong]:tabular-nums"
-        aria-live="polite"
-      >
-        <span>{active?.name ?? 'Total de despesas'}</span>
-        <strong>{money(active?.value ?? total.toString(), workspace.currency)}</strong>
-      </div>
-    </>
-  );
 }
 
 export function OverviewUserRadar({
@@ -432,8 +288,7 @@ export function OverviewUserRadar({
   return (
     <ChartCard
       className="overview-user-radar"
-      title="Movimentação por usuário"
-      description="Receitas e despesas por responsável"
+      title="Receitas e despesas por responsável"
       actions={<span>{users} usuários</span>}
     >
       {result.isPending ? (
@@ -500,19 +355,7 @@ export function OverviewUserRadar({
           </ResponsiveContainer>
         </div>
       )}
-      {hasMovements && (
-        <>
-          <SeriesLegend />
-          <ChartData
-            columns={['Responsável', 'Receitas', 'Despesas']}
-            rows={rows.map((row) => [
-              row.fullName,
-              money(row.income, workspace.currency),
-              money(row.expense, workspace.currency),
-            ])}
-          />
-        </>
-      )}
+      {hasMovements && <SeriesLegend />}
       {unattributed && (
         <p className="overview-chart-note mt-3 text-xs text-muted-foreground">
           “Sem autoria” reúne lançamentos sem usuário registrado na auditoria.
@@ -560,7 +403,6 @@ export function OverviewTransactionTypes({
     <ChartCard
       className="overview-transaction-types"
       title="Tipos de transações"
-      description="Quantidade de lançamentos por tipo no período"
     >
       {result.isPending ? (
         <LoadingState rows={6} />

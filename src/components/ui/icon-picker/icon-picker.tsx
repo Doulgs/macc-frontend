@@ -32,12 +32,13 @@ export function PickerIcon({ value, size = 18 }: { value?: string; size?: number
 }
 
 export function IconPicker({
-  value, onValueChange, disabled, iconOnly = false, label = 'Selecionar ícone', name, id,
+  value, onValueChange, disabled, iconOnly = false, live = false, label = 'Selecionar ícone', name, id,
 }: {
   value: string;
   onValueChange: (value: string) => void;
   disabled?: boolean;
   iconOnly?: boolean;
+  live?: boolean;
   label?: string;
   name?: string;
   id?: string;
@@ -49,7 +50,7 @@ export function IconPicker({
   );
   function select(next: string) {
     onValueChange(next);
-    setOpen(false);
+    if (!live) setOpen(false);
   }
   return (
     <>
@@ -62,7 +63,14 @@ export function IconPicker({
         </Popover.Trigger>
         <Popover.Content align="start" className="border border-border">
           <div className="w-[min(370px,calc(100vw-32px))]">
-            <div className="border-b border-border px-4 py-3 font-semibold">Seletor de ícone</div>
+            <header className="flex items-center justify-between border-b border-border px-4 py-3">
+              <h3 className="font-semibold">Seletor de ícone</h3>
+              {live && (
+                <Button type="button" variant="link" onClick={() => select('')}>
+                  Redefinir
+                </Button>
+              )}
+            </header>
             <div className="relative px-4 py-3">
               <Search size={16} className="pointer-events-none absolute top-[1.6rem] left-7 text-muted-foreground" />
               <Input className="pl-9" aria-label="Buscar ícone" placeholder="Buscar ícone…" value={query}
@@ -78,7 +86,7 @@ export function IconPicker({
               ))}
               {!results.length && <p className="col-span-full text-sm text-muted-foreground">Nenhum ícone encontrado.</p>}
             </div>
-            {value && <div className="border-t border-border p-2"><Button type="button" variant="ghost" onClick={() => select('')}>Remover ícone</Button></div>}
+            {!live && value && <div className="border-t border-border p-2"><Button type="button" variant="ghost" onClick={() => select('')}>Remover ícone</Button></div>}
           </div>
         </Popover.Content>
       </Popover>

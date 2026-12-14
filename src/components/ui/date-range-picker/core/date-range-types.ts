@@ -5,6 +5,7 @@ export type DateRangePickerProps = {
   onValueChange: (value: DateRange) => void;
   presets?: DateRangePreset[];
   label?: string;
+  triggerLabel?: string;
   disabled?: boolean;
   maxDays?: number;
   className?: string;

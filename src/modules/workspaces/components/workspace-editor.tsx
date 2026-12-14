@@ -84,18 +84,6 @@ export function WorkspaceEditor({
     >
       <form className="contents" onSubmit={submit} noValidate>
         <DialogBody className="grid gap-5">
-          {!workspace && (
-            <Button type="button" variant="outline" onClick={() => {
-              form.setValue('legalName', user.legalName || user.fullName);
-              if (user.tradeName) form.setValue('tradeName', user.tradeName);
-              if (user.documentType && user.document && user.document.length <= 32) {
-                form.setValue('documentType', user.documentType);
-                form.setValue('documentNumber', user.document);
-              }
-            }}>
-              Usar meus dados cadastrais
-            </Button>
-          )}
           {(Object.keys(fields) as (keyof typeof fields)[]).map((name) => (
             <Field
               key={name}
@@ -134,6 +122,18 @@ export function WorkspaceEditor({
           )}
         </DialogBody>
         <DialogFooter>
+          {!workspace && (
+            <Button type="button" variant="outline" className="mr-auto" disabled={form.formState.isSubmitting} onClick={() => {
+              form.setValue('legalName', user.legalName || user.fullName);
+              if (user.tradeName) form.setValue('tradeName', user.tradeName);
+              if (user.documentType && user.document && user.document.length <= 32) {
+                form.setValue('documentType', user.documentType);
+                form.setValue('documentNumber', user.document);
+              }
+            }}>
+              Usar meus dados cadastrais
+            </Button>
+          )}
           <DialogClose asChild>
             <Button
               type="button"

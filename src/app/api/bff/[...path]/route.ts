@@ -15,7 +15,7 @@ const establishesSession = new Set(["auth/login", "auth/select-account", "auth/r
 const protectedResources = new Set([
   "workspaces", "memberships", "users", "invitations", "financial-accounts",
   "transactions", "transfers", "payables", "receivables", "payments", "financial-categories", "categories", "budgets",
-  "sales", "customers", "catalog-items", "dashboard", "reports", "exports",
+  "sales", "customers", "catalog-items", "dashboard", "dashboards", "reports", "exports",
   "workflows", "platform", "notifications", "audit-logs",
 ]);
 const refreshes = new Map<string, Promise<Tokens | null>>();

@@ -8,11 +8,13 @@ import { DateRangeContent } from './parts/date-range-content';
 import { formatCivilDate } from '@/components/ui/calendar';
 export function DateRangePicker({
   label = 'Selecionar período',
+  triggerLabel,
   className,
   disabled,
   ...props
 }: DateRangePickerProps) {
   const [open, setOpen] = useState(false);
+  const range = formatCivilDate(props.value.startDate) + ' — ' + formatCivilDate(props.value.endDate);
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <Popover.Trigger asChild>
@@ -22,10 +24,11 @@ export function DateRangePicker({
           className={className}
           disabled={disabled}
           aria-label={label}
+          title={triggerLabel ? range : undefined}
         >
           <CalendarDays size={16} />
           <span className="truncate">
-            {formatCivilDate(props.value.startDate)} — {formatCivilDate(props.value.endDate)}
+            {triggerLabel ?? range}
           </span>
           <ChevronDown size={15} />
         </Button>

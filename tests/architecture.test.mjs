@@ -111,7 +111,6 @@ const originalRoutes = [
   '/clientes/[id]',
   '/configuracao-inicial',
   '/configuracoes/conta',
-  '/configuracoes/categorias',
   '/configuracoes/organizacao',
   '/configuracoes/equipe',
   '/confirmar-email',

@@ -42,6 +42,7 @@ export function EntityTable({
   sort,
   sortBy,
   copyRowId = true,
+  onOpenRow,
 }: {
   rows: ApiRow[];
   columns: ColumnSpec[];
@@ -50,6 +51,7 @@ export function EntityTable({
   sort?: string;
   sortBy?: (id: string) => void;
   copyRowId?: boolean;
+  onOpenRow?: (row: ApiRow) => void;
 }) {
   const { workspace } = useWorkspace();
   const tableColumns = useMemo<ColumnDef<ApiRow>[]>(() => {
@@ -173,7 +175,15 @@ export function EntityTable({
         <tbody>
           {table.getRowModel().rows.map((row) => (
             <List.Item asChild key={row.id}>
-              <tr>
+              <tr
+                className={onOpenRow ? 'cursor-pointer' : undefined}
+                onClick={onOpenRow ? (event) => {
+                  if (!(event.target instanceof Element) ||
+                    event.target.closest('a, button, input, select, textarea, [role="menu"], [role="menuitem"]') ||
+                    window.getSelection()?.toString()) return;
+                  onOpenRow(row.original);
+                } : undefined}
+              >
                 {row.getVisibleCells().map((cell) => (
                   <td
                     key={cell.id}

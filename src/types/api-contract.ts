@@ -404,27 +404,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/categories/links/{type}/{id}": {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Workspace-Id"?: string;
-            };
-            path: {
-                type: "financial-accounts" | "transactions" | "transfers" | "payables" | "receivables" | "sales" | "customers" | "catalog-items" | "budgets" | "workflows";
-                id: string;
-            };
-            cookie?: never;
-        };
-        get: operations["listRecordCategories"];
-        put: operations["replaceRecordCategories"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/categories": {
         parameters: {
             query?: never;
@@ -889,6 +868,38 @@ export interface paths {
         patch: operations["patchCustomer"];
         trace?: never;
     };
+    "/api/v1/customers/{id}/profile/{section}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["addCustomerProfileItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["updateCustomerProfileSection"];
+        trace?: never;
+    };
+    "/api/v1/customers/{id}/profile/{section}/{itemId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["updateCustomerProfileItem"];
+        trace?: never;
+    };
     "/api/v1/workspaces/{id}": {
         parameters: {
             query?: never;
@@ -1301,6 +1312,8 @@ export interface components {
             accountId?: string;
         };
         Customer: {
+            /** @enum {string} */
+            personType?: "INDIVIDUAL" | "COMPANY";
             name: string;
             documentType?: string;
             documentNumber?: string;
@@ -1354,7 +1367,7 @@ export interface components {
             workspaceId?: string;
         };
         Line: {
-            categoryId: string;
+            categoryId?: string;
             limitAmount: string;
             alertPercentage?: string;
             notes?: string;
@@ -2477,58 +2490,6 @@ export interface operations {
                 content: {
                     "*/*": Record<string, never>;
                 };
-            };
-        };
-    };
-    listRecordCategories: {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Workspace-Id"?: string;
-            };
-            path: {
-                type: "financial-accounts" | "transactions" | "transfers" | "payables" | "receivables" | "sales" | "customers" | "catalog-items" | "budgets" | "workflows";
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Categorias disponíveis e selecionadas no workspace */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    replaceRecordCategories: {
-        parameters: {
-            query?: never;
-            header?: {
-                "X-Workspace-Id"?: string;
-            };
-            path: {
-                type: "financial-accounts" | "transactions" | "transfers" | "payables" | "receivables" | "sales" | "customers" | "catalog-items" | "budgets" | "workflows";
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    categoryIds: string[];
-                };
-            };
-        };
-        responses: {
-            /** @description Vínculos atualizados */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
         };
     };
@@ -3723,6 +3684,136 @@ export interface operations {
                 content: {
                     "*/*": Record<string, never>;
                 };
+            };
+        };
+    };
+    addCustomerProfileItem: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Workspace-Id"?: string;
+            };
+            path: {
+                id: string;
+                section: "contacts" | "addresses" | "tags" | "attachments" | "interactions" | "mrr" | "objectives" | "milestones" | "opportunities";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        responses: {
+            /** @description Registro salvo */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Campos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Acesso restrito */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateCustomerProfileSection: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Workspace-Id"?: string;
+            };
+            path: {
+                id: string;
+                section: "profile" | "financial";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        responses: {
+            /** @description Registro salvo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Campos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Acesso restrito */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateCustomerProfileItem: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Workspace-Id"?: string;
+            };
+            path: {
+                id: string;
+                section: "contacts" | "addresses" | "tags" | "attachments" | "interactions" | "mrr" | "objectives" | "milestones" | "opportunities";
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        responses: {
+            /** @description Registro salvo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Campos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Acesso restrito */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

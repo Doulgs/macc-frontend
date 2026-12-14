@@ -12,10 +12,12 @@ export function DetailTable({
   data,
   columns,
   actions,
+  detailRoute,
 }: {
   title: string;
   data: unknown;
   columns: ColumnSpec[];
+  detailRoute?: string;
   actions?: (row: ApiRow) => React.ReactNode;
 }) {
   const entries = rows(data);
@@ -25,7 +27,7 @@ export function DetailTable({
         <h2>{title}</h2>
       </div>
       {entries.length ? (
-        <EntityTable rows={entries} columns={columns} actions={actions ? (row) => <List.Actions id={row.id}>{actions(row)}</List.Actions> : undefined} />
+        <EntityTable rows={entries} columns={columns} detailRoute={detailRoute} actions={actions ? (row) => <List.Actions id={row.id}>{actions(row)}</List.Actions> : undefined} />
       ) : (
         <EmptyState title="Sem registros" />
       )}

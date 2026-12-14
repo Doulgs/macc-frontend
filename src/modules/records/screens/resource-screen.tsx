@@ -60,7 +60,7 @@ export function ResourceScreen({
     path: spec.path,
     fields: spec.fields,
     collection: resource === 'sales' ? 'items' : resource === 'budgets' ? 'lines' : undefined,
-    defaults: type ? { type } : undefined,
+    defaults: type || spec.fixedFilters ? { ...spec.fixedFilters, ...(type ? { type } : {}) } : undefined,
     onSave: (row) => {
       if (row?.id && spec.detailRoute && (resource === 'budgets' || resource === 'sales'))
         router.push(spec.detailRoute + '/' + row.id);
@@ -81,6 +81,7 @@ export function ResourceScreen({
     page,
     size: pageSize,
     ...populated(filters),
+    ...spec.fixedFilters,
     ...(sort ? { sort } : {}),
   };
   const query = useScopedQuery<ApiPage<ApiRow> | ApiRow[]>(spec.path, params, {
@@ -177,18 +178,6 @@ export function ResourceScreen({
           }}
           value={draft.financialAccountId}
           onChange={(value) => setDraft({ ...draft, financialAccountId: value })}
-        />
-      )}
-      {spec.categoryFilter && (
-        <ResourceField
-          spec={{
-            key: 'categoryId',
-            label: 'Categoria',
-            type: 'select',
-            resource: '/financial-categories',
-          }}
-          value={draft.categoryId}
-          onChange={(value) => setDraft({ ...draft, categoryId: value })}
         />
       )}
       <Button variant="outline" size="small">
@@ -294,6 +283,7 @@ export function ResourceScreen({
             rows={result.items}
             columns={spec.columns}
             detailRoute={spec.detailRoute}
+            onOpenRow={resource === 'customers' ? (row) => router.push('/clientes/' + row.id) : undefined}
             actions={(row) => <RecordActions spec={spec} row={row} open={setEditor} />}
             sort={sort}
             sortBy={(key) => {

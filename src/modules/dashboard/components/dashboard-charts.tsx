@@ -18,10 +18,6 @@ export const OverviewUserRadar = dynamic(
   { ssr: false, loading: () => <LoadingState rows={5} /> },
 );
 
-export const OverviewExpensePie = dynamic(
-  () => import('./overview-charts').then((module) => module.OverviewExpensePie),
-  { ssr: false, loading: () => <LoadingState rows={6} /> },
-);
 
 export const CashChart = dynamic(() => import('./cash-chart'), {
   ssr: false,

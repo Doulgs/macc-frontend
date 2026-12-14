@@ -11,11 +11,5 @@ export type Summary = {
   balances?: { id: string; name: string; balance: string }[];
 };
 
-export type Category = {
-  categoryId?: string;
-  name: string;
-  income: string;
-  expense: string;
-};
 
 export type Alerts = { overduePayables: number; overdueReceivables: number };
