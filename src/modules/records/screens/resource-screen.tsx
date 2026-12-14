@@ -3,7 +3,7 @@ import { DatePicker } from '@/components/ui/date-picker';
 import { ModalPresence } from '@/components/ui/dialog';
 import { useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { ArrowLeftRight, Plus, Search } from 'lucide-react';
+import { ArrowLeftRight, FileUp, Plus, Search } from 'lucide-react';
 import { PageHeading } from '@/components/layout/page-heading';
 import { ExpandableSearch } from '@/components/ui/search-input';
 import { List } from '@/components/ui/list';
@@ -25,6 +25,7 @@ import { type Editor, type Filters } from '../types/resource-screen.types';
 import { populated } from '../utils/populated';
 import { emptyFilters } from '../constants/resource-screen.constants';
 import { RecordActions } from '../components/record-actions';
+import { CatalogImportDialog } from '../components/catalog-import';
 
 export function ResourceScreen({
   resource,
@@ -47,6 +48,7 @@ export function ResourceScreen({
   const [draft, setDraft] = useState(filters);
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(25);
+  const [importing, setImporting] = useState(false);
   const [sort, setSort] = useState('');
   const [filterOpen, setFilterOpen] = useState(false);
   const [filterError, setFilterError] = useState('');
@@ -236,6 +238,11 @@ export function ResourceScreen({
                 <ArrowLeftRight size={17} /> Transferir
               </Button>
             )}
+            {allowCreate && (resource === 'products' || resource === 'services') && (
+              <Button variant="outline" onClick={() => setImporting(true)}>
+                <FileUp size={17} /> Importar
+              </Button>
+            )}
             {allowCreate && (
               <Button onClick={() => setEditor(createEditor())}>
                 <Plus size={18} /> {spec.createLabel}
@@ -314,6 +321,13 @@ export function ResourceScreen({
             key={workspace.id + editor.path + editor.title}
             {...editor}
             onClose={() => setEditor(undefined)}
+          />
+        )}
+        {importing && (
+          <CatalogImportDialog
+            key={workspace.id}
+            defaultKind={resource === 'services' ? 'SERVICE' : 'PRODUCT'}
+            onClose={() => setImporting(false)}
           />
         )}
       </ModalPresence>

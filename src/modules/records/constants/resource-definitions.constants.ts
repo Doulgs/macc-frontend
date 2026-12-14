@@ -117,6 +117,63 @@ export const catalogFields: FieldSpec[] = [
   { key: 'basePrice', label: 'Preço base', type: 'amount', required: true, zero: true },
 ];
 
+/** NF-e product origin codes (tag `orig`). */
+export const productOrigins = options({
+  '0': '0 - Nacional',
+  '1': '1 - Estrangeira (importação direta)',
+  '2': '2 - Estrangeira (mercado interno)',
+  '3': '3 - Nacional, importação entre 40% e 70%',
+  '4': '4 - Nacional, processos produtivos básicos',
+  '5': '5 - Nacional, importação até 40%',
+  '6': '6 - Estrangeira sem similar (importação direta)',
+  '7': '7 - Estrangeira sem similar (mercado interno)',
+  '8': '8 - Nacional, importação acima de 70%',
+});
+
+const rate = (key: string, label: string): FieldSpec => ({ key, label: label + ' (%)', type: 'amount', zero: true, max: 100 });
+const purchaseFields: FieldSpec[] = [
+  { key: 'supplierId', label: 'Fornecedor', type: 'select', resource: '/suppliers' },
+  { key: 'supplierCode', label: 'Código no fornecedor' },
+  { key: 'costPrice', label: 'Custo', type: 'amount', zero: true },
+  { key: 'marginPercent', label: 'Margem (%)', type: 'amount', zero: true },
+];
+
+/** Catalog form per kind: products carry goods taxes, services carry ISS. */
+export function catalogFieldsFor(kind: 'PRODUCT' | 'SERVICE'): FieldSpec[] {
+  return kind === 'PRODUCT' ? [
+    ...catalogFields,
+    { key: 'barcode', label: 'Código de barras (GTIN)' },
+    ...purchaseFields,
+    { key: 'ncm', label: 'NCM' },
+    { key: 'cest', label: 'CEST' },
+    { key: 'cfop', label: 'CFOP' },
+    { key: 'origin', label: 'Origem', type: 'select', options: productOrigins },
+    rate('icmsRate', 'ICMS'), rate('ipiRate', 'IPI'), rate('pisRate', 'PIS'), rate('cofinsRate', 'COFINS'),
+  ] : [
+    ...catalogFields,
+    ...purchaseFields,
+    rate('issRate', 'ISS'), rate('pisRate', 'PIS'), rate('cofinsRate', 'COFINS'),
+  ];
+}
+
+export const supplierFields: FieldSpec[] = [
+  { key: 'name', label: 'Razão social / Nome', required: true },
+  { key: 'tradeName', label: 'Nome fantasia' },
+  { key: 'documentType', label: 'Documento', type: 'select', options: options({ CNPJ: 'CNPJ', CPF: 'CPF' }) },
+  { key: 'documentNumber', label: 'CNPJ / CPF' },
+  { key: 'stateRegistration', label: 'Inscrição estadual' },
+  { key: 'email', label: 'E-mail', type: 'email' },
+  { key: 'phone', label: 'Telefone' },
+  { key: 'zipCode', label: 'CEP' },
+  { key: 'street', label: 'Logradouro' },
+  { key: 'number', label: 'Número' },
+  { key: 'complement', label: 'Complemento' },
+  { key: 'neighborhood', label: 'Bairro' },
+  { key: 'city', label: 'Cidade' },
+  { key: 'state', label: 'UF' },
+  { key: 'notes', label: 'Observações', type: 'textarea', full: true },
+];
+
 // Products and services share the catalog endpoint; each screen lists one kind.
 function catalogResource(kind: 'PRODUCT' | 'SERVICE', title: string, createLabel: string, itemLabel: string): ResourceSpec {
   return {
@@ -127,15 +184,16 @@ function catalogResource(kind: 'PRODUCT' | 'SERVICE', title: string, createLabel
     createLabel,
     read: 'catalog.read',
     write: 'catalog.write',
-    fields: catalogFields,
-    editFields: [...catalogFields, activeStatus],
+    fields: catalogFieldsFor(kind),
+    editFields: [...catalogFieldsFor(kind), activeStatus],
     statuses: activeStatuses,
     fixedFilters: { kind },
     columns: [
       { key: 'name', label: itemLabel },
       { key: 'sku', label: 'SKU' },
       { key: 'unit', label: 'Unidade' },
-      { key: 'basePrice', label: 'Preço base', type: 'money' },
+      { key: 'costPrice', label: 'Custo', type: 'money' },
+      { key: 'basePrice', label: 'Preço de venda', type: 'money' },
       status,
     ],
   };
@@ -252,6 +310,25 @@ export const resources: Record<string, ResourceSpec> = {
     ],
   },
   products: catalogResource('PRODUCT', 'Produtos', 'Novo produto', 'Produto'),
+  suppliers: {
+    path: '/suppliers',
+    group: 'Cadastros',
+    feature: 'SALES',
+    title: 'Fornecedores',
+    createLabel: 'Novo fornecedor',
+    read: 'catalog.read',
+    write: 'catalog.write',
+    fields: supplierFields,
+    editFields: [...supplierFields, activeStatus],
+    statuses: activeStatuses,
+    columns: [
+      { key: 'name', label: 'Fornecedor' },
+      { key: 'documentNumber', label: 'CNPJ / CPF' },
+      { key: 'city', label: 'Cidade' },
+      { key: 'phone', label: 'Telefone' },
+      status,
+    ],
+  },
   services: catalogResource('SERVICE', 'Serviços', 'Novo serviço', 'Serviço'),
   budgets: {
     path: '/budgets',
