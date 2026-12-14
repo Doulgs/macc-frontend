@@ -257,6 +257,7 @@ export function AuthScreen({
                     ? 'Nome completo (se for novo)'
                     : labels[name]
                 }
+                required={name !== 'fullName' || mode !== 'invite'}
                 error={form.formState.errors[name]?.message}
               >
                 {(props) => (

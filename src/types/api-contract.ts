@@ -484,6 +484,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/catalog-items/units": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lista as unidades de medida do catálogo */
+        get: operations["catalogUnits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/catalog-items": {
         parameters: {
             query?: never;
@@ -1124,10 +1141,218 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/dashboards/{dashboardKey}/layout": {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Workspace-Id"?: string;
+            };
+            path: {
+                dashboardKey: string;
+            };
+            cookie?: never;
+        };
+        /** @description Layout salvo pelo usuário autenticado no workspace. `layout` é nulo quando o usuário usa o padrão. */
+        get: operations["getDashboardLayout"];
+        /** @description Cria ou substitui o layout do usuário autenticado no workspace. */
+        put: operations["saveDashboardLayout"];
+        post?: never;
+        /** @description Remove o layout salvo, restaurando o padrão. */
+        delete: operations["resetDashboardLayout"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/suppliers": {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Workspace-Id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listSuppliers"];
+        put?: never;
+        /** @description Requer `catalog.write`. CPF/CNPJ é único por workspace (409 quando repetido). */
+        post: operations["createSupplier"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/suppliers/{id}": {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Workspace-Id"?: string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get: operations["getSupplier"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["updateSupplier"];
+        trace?: never;
+    };
+    "/api/v1/catalog-items/{id}/image": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** @description URL assinada (10 min) da imagem do item no bucket privado. 404 sem imagem; 503 sem armazenamento configurado. Requer `catalog.read`. */
+        get: operations["getCatalogImage"];
+        /** @description Substitui a imagem do item. `data` em base64, até 512 KB; tipo lido da assinatura do arquivo (JPG, PNG ou WebP). Requer `catalog.write`. */
+        put: operations["putCatalogImage"];
+        post?: never;
+        /** @description Remove a imagem do item. Requer `catalog.write`. */
+        delete: operations["deleteCatalogImage"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/catalog-items/import/preview": {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Workspace-Id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Não grava nada. Indica, por item, se a importação cria (`CREATE`) ou atualiza (`UPDATE`). Requer `catalog.read`. */
+        post: operations["previewCatalogImport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/catalog-items/import": {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Workspace-Id"?: string;
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Importa até 1000 itens em uma transação; um item inválido rejeita tudo (mensagem com prefixo `Item N:`).
+         *     O fornecedor é `supplierId`, ou `supplier` (localizado por CPF/CNPJ ou criado), ou nenhum.
+         *     Item existente é localizado por fornecedor + código no fornecedor, depois SKU, depois código de barras;
+         *     `existing` decide se é atualizado (`UPDATE`, padrão) ou mantido (`SKIP`). Requer `catalog.write`.
+         */
+        post: operations["importCatalogItems"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        SupplierInput: {
+            name: string;
+            tradeName?: string;
+            documentType?: string;
+            /** @description CPF (11) ou CNPJ (14 dígitos), aceita máscara */
+            documentNumber?: string;
+            stateRegistration?: string;
+            /** Format: email */
+            email?: string;
+            phone?: string;
+            zipCode?: string;
+            street?: string;
+            number?: string;
+            complement?: string;
+            neighborhood?: string;
+            city?: string;
+            state?: string;
+            notes?: string;
+            status?: string;
+        };
+        CatalogImageUpload: {
+            /** @description Imagem em base64, até 512 KB */
+            data: string;
+        };
+        CatalogImageUrl: {
+            url: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        CatalogImportItem: {
+            name: string;
+            kind: string;
+            sku?: string;
+            unit?: string;
+            basePrice: string;
+            /** @description Custo unitário, até 4 casas */
+            costPrice?: string;
+            /** @description Margem entre -100 e 10000 */
+            marginPercent?: string;
+            barcode?: string;
+            ncm?: string;
+            cest?: string;
+            cfop?: string;
+            origin?: string;
+            /** @description 0 a 100 */
+            icmsRate?: string;
+            /** @description 0 a 100 */
+            ipiRate?: string;
+            /** @description 0 a 100 */
+            pisRate?: string;
+            /** @description 0 a 100 */
+            cofinsRate?: string;
+            /** @description 0 a 100 */
+            issRate?: string;
+            supplierCode?: string;
+        };
+        CatalogImportRequest: {
+            supplierId?: string;
+            supplier?: components["schemas"]["SupplierInput"];
+            existing?: string;
+            items: components["schemas"]["CatalogImportItem"][];
+        };
+        DashboardLayout: {
+            columns: number;
+            widgets: {
+                id: string;
+                x: number;
+                y: number;
+                w: number;
+                h: number;
+            }[];
+            hidden?: string[];
+            shown?: string[];
+        };
+        DashboardLayoutResponse: {
+            dashboardKey?: string;
+            layout?: components["schemas"]["DashboardLayout"] | null;
+            version?: number;
+            /** Format: date-time */
+            updatedAt?: string | null;
+        };
         FeatureInput: {
             enabled: boolean;
             /** Format: int32 */
@@ -1365,6 +1590,57 @@ export interface components {
             currency?: string;
             status?: string;
             workspaceId?: string;
+            /** @description Custo unitário, até 4 casas */
+            costPrice?: string;
+            /** @description Margem entre -100 e 10000 */
+            marginPercent?: string;
+            barcode?: string;
+            ncm?: string;
+            cest?: string;
+            cfop?: string;
+            origin?: string;
+            /** @description 0 a 100 */
+            icmsRate?: string;
+            /** @description 0 a 100 */
+            ipiRate?: string;
+            /** @description 0 a 100 */
+            pisRate?: string;
+            /** @description 0 a 100 */
+            cofinsRate?: string;
+            /** @description 0 a 100 */
+            issRate?: string;
+            supplierCode?: string;
+            supplierId?: string;
+            complement?: string;
+            /** @description Espécie da embalagem, ex.: Caixa */
+            packaging?: string;
+            /** @description Peso bruto em kg, até 3 casas */
+            grossWeight?: string;
+            /** @description Peso líquido em kg, até 3 casas */
+            netWeight?: string;
+            /** @description Maior que zero, até 4 casas */
+            volumeFactor?: string;
+            originalCode?: string;
+            manufacturerCode?: string;
+            /** @description 0 a 100 */
+            commissionPercent?: string;
+            /** @description Frete unitário, até 4 casas */
+            freightAmount?: string;
+            /** @description Preço de tabela do fornecedor, até 4 casas */
+            supplierPrice?: string;
+            /** Format: date */
+            supplierPriceDate?: string;
+            /**
+             * Format: date
+             * @description Data do último custo (costPrice)
+             */
+            costPriceDate?: string;
+            /** @description Multiplicador do custo, maior que zero */
+            costFactor?: string;
+            /** Format: date */
+            costFactorDate?: string;
+            /** @description Presente quando o item tem imagem; use GET /catalog-items/{id}/image */
+            readonly imageKey?: string;
         };
         Line: {
             categoryId?: string;
@@ -1471,6 +1747,7 @@ export interface components {
             status?: string;
         };
         WorkspacePatch: {
+            decimalPlaces?: number;
             legalName?: string;
             tradeName?: string;
             documentType?: components["schemas"]["DocumentType"];
@@ -2749,6 +3026,38 @@ export interface operations {
                         [key: string]: unknown;
                     };
                 };
+            };
+        };
+    };
+    catalogUnits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Unidades disponíveis */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Sigla da unidade, como UN. */
+                        id: string;
+                        /** @description Nome da unidade, como Unidade. */
+                        name: string;
+                    }[];
+                };
+            };
+            /** @description Acesso restrito */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -4265,6 +4574,358 @@ export interface operations {
                         [key: string]: unknown;
                     };
                 };
+            };
+        };
+    };
+    getDashboardLayout: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Workspace-Id"?: string;
+            };
+            path: {
+                dashboardKey: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Layout do usuário */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardLayoutResponse"];
+                };
+            };
+            /** @description Acesso restrito */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Dashboard inválido */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    saveDashboardLayout: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Workspace-Id"?: string;
+            };
+            path: {
+                dashboardKey: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    layout: components["schemas"]["DashboardLayout"];
+                };
+            };
+        };
+        responses: {
+            /** @description Layout salvo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardLayoutResponse"];
+                };
+            };
+            /** @description Layout inválido */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Acesso restrito */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    resetDashboardLayout: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Workspace-Id"?: string;
+            };
+            path: {
+                dashboardKey: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Layout padrão restaurado */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Acesso restrito */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listSuppliers: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+                q?: string;
+                status?: string;
+                sort?: string;
+            };
+            header?: {
+                "X-Workspace-Id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Página de fornecedores */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    createSupplier: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Workspace-Id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplierInput"];
+            };
+        };
+        responses: {
+            /** @description Fornecedor criado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Documento já cadastrado */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getSupplier: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Workspace-Id"?: string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Fornecedor */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    updateSupplier: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Workspace-Id"?: string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplierInput"];
+            };
+        };
+        responses: {
+            /** @description Fornecedor atualizado */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    getCatalogImage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogImageUrl"];
+                };
+            };
+        };
+    };
+    putCatalogImage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CatalogImageUpload"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogImageUrl"];
+                };
+            };
+        };
+    };
+    deleteCatalogImage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    previewCatalogImport: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Workspace-Id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CatalogImportRequest"];
+            };
+        };
+        responses: {
+            /** @description Prévia */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    importCatalogItems: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Workspace-Id"?: string;
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CatalogImportRequest"];
+            };
+        };
+        responses: {
+            /** @description Resultado com contagens created, updated, skipped e items[{index,id,action}] */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Item inválido */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

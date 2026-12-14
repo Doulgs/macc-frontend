@@ -24,7 +24,7 @@ import { parseFilters } from '../utils/parse-filters';
 import { type Editor, type Filters } from '../types/resource-screen.types';
 import { populated } from '../utils/populated';
 import { emptyFilters } from '../constants/resource-screen.constants';
-import { RecordActions } from '../components/record-actions';
+import { RecordActions, recordEditor } from '../components/record-actions';
 import { CatalogImportDialog } from '../components/catalog-import';
 
 export function ResourceScreen({
@@ -290,7 +290,11 @@ export function ResourceScreen({
             rows={result.items}
             columns={spec.columns}
             detailRoute={spec.detailRoute}
-            onOpenRow={resource === 'customers' ? (row) => router.push('/clientes/' + row.id) : undefined}
+            onOpenRow={resource === 'customers'
+              ? (row) => router.push('/clientes/' + row.id)
+              : resource === 'products' && allowCreate
+                ? (row) => setEditor(recordEditor(spec, row))
+                : undefined}
             actions={(row) => <RecordActions spec={spec} row={row} open={setEditor} />}
             sort={sort}
             sortBy={(key) => {

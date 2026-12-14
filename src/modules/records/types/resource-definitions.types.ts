@@ -1,3 +1,5 @@
+import type { InputMask } from '@/components/ui/fields';
+
 export type Option = { value: string; label: string };
 
 export type FieldSpec = {
@@ -13,13 +15,23 @@ export type FieldSpec = {
   min?: number;
   max?: number;
   zero?: boolean;
+  /** Sent with the payload but not rendered, e.g. the catalog kind fixed by the screen. */
+  hidden?: boolean;
+  placeholder?: string;
+  /** Select fields only: shows the chosen option as a badge. */
+  badge?: boolean;
+  masc?: InputMask;
+  /** Short unit shown inside the input, e.g. `R$` before or `kg` after the value. */
+  prefix?: string;
+  suffix?: string;
 };
 
 export type ColumnSpec = {
   key: string;
   label: string;
-  type?: 'money' | 'date' | 'status' | 'link' | 'kind' | 'number';
+  type?: 'money' | 'date' | 'status' | 'link' | 'catalog-item' | 'kind' | 'number';
   aliases?: string[];
+  align?: 'center';
 };
 
 export type ActionSpec = {

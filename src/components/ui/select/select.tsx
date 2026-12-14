@@ -16,10 +16,13 @@ export function SelectRoot({
   defaultValue,
   disabled,
   required,
+  allowClear,
+  badge = false,
   onValueChange,
   ...trigger
 }: SelectProps) {
   const options = suppliedOptions ?? optionsFromChildren(children);
+  const empty = options.find((option) => option.value === '');
   const state = useSelectController({
     value,
     defaultValue,
@@ -29,7 +32,12 @@ export function SelectRoot({
   return (
     <SelectContext.Provider
       value={{
-        options,
+        options: options.filter((option) => option.value !== ''),
+        placeholder: empty?.label ?? 'Selecione',
+        clear: !required && !disabled && state.selected && (allowClear ?? (!!empty && !empty.disabled))
+          ? () => state.setValue('')
+          : undefined,
+        badge,
         selected: state.selected,
         open: state.open,
         setOpen: state.setOpen,
@@ -41,7 +49,7 @@ export function SelectRoot({
         required={required}
         open={state.open}
         onOpenChange={state.setOpen}
-        value={encodeSelectValue(state.selected)}
+        value={state.selected ? encodeSelectValue(state.selected) : ''}
         onValueChange={(value) => state.setValue(decodeSelectValue(value))}
       >
         {name && !disabled && <input type="hidden" name={name} value={state.selected} />}

@@ -11,6 +11,7 @@ export function Dialog({
   onOpenChange,
   title,
   description,
+  compactDescription,
   children,
   busy = false,
   icon,
@@ -24,7 +25,7 @@ export function Dialog({
       <ModalPortal>
         <ModalOverlay />
         <ModalContent size={size}>
-          <ModalHeader title={title} subtitle={description} icon={icon} iconColor={iconColor} actions={headerActions} />
+          <ModalHeader title={title} subtitle={description} compactSubtitle={compactDescription} icon={icon} iconColor={iconColor} actions={headerActions} />
           {composed ? children : <ModalBody>{children}</ModalBody>}
         </ModalContent>
       </ModalPortal>

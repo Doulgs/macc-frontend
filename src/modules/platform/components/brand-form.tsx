@@ -4,7 +4,7 @@ import { useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 import { errorMessage } from '@/api';
 import { SelectColor } from '@/components/ui/select-color';
-import { Input } from '@/components/ui/fields';
+import { Input, RequiredMark } from '@/components/ui/fields';
 import { Button } from '@/components/ui/button';
 import { type Brand } from '../types/platform-screen.types';
 import { grantConfig } from '../utils/grant-config';
@@ -43,13 +43,13 @@ export function BrandForm({
     >
       <h2>{brand ? 'Identidade da marca' : 'Nova marca'}</h2>
       <label>
-        Nome
+        <span>Nome<RequiredMark /></span>
         <Input name="name" maxLength={160} required defaultValue={brand?.name} />
       </label>
       {!brand && (
         <>
           <label>
-            Identificador
+            <span>Identificador<RequiredMark /></span>
             <Input
               name="slug"
               maxLength={96}

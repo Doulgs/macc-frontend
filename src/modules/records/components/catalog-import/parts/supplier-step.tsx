@@ -84,7 +84,7 @@ export function SupplierStep({ source, choice, onChange }: {
           <h3 className="mb-4 text-sm font-semibold">{fromInvoice ? 'Dados do emitente (revise se quiser)' : 'Dados do novo fornecedor'}</h3>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {draftFields.map(({ key, label, wide }) => (
-              <Field key={key} label={label + (key === 'name' ? '' : ' (opcional)')} className={wide ? 'lg:col-span-2' : undefined}>
+              <Field key={key} label={label} required={key === 'name'} className={wide ? 'lg:col-span-2' : undefined}>
                 {(props) => (
                   <Input {...props} className={inputClassName} value={draft[key]}
                     maxLength={key === 'state' ? 2 : 160}

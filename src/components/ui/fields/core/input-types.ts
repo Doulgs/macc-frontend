@@ -1,11 +1,14 @@
+import type { InputMask } from './input-mask';
 import type { ComponentPropsWithoutRef, ReactNode, RefObject } from 'react';
 export type FieldBindings = {
   id: string;
   'aria-invalid': boolean;
+  'aria-required'?: true;
   'aria-describedby'?: string;
 };
 export type FieldProps = {
   label: string;
+  required?: boolean;
   error?: string;
   hint?: string;
   children: (props: FieldBindings) => ReactNode;
@@ -14,6 +17,7 @@ export type FieldProps = {
 export type FieldContextValue = {
   id: string;
   labelId: string;
+  required?: boolean;
   hintId: string;
   error?: string;
   hint?: string;
@@ -26,6 +30,7 @@ export type InputControllerProps = Omit<
   ComponentPropsWithoutRef<'input'>,
   'value' | 'defaultValue'
 > & {
+  masc?: InputMask;
   label?: string;
   error?: string;
   hint?: string;

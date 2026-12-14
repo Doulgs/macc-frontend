@@ -2,6 +2,8 @@ import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 export type SelectOption = {
   value: string;
   label: ReactNode;
+  /** Shown in the trigger when selected; defaults to `label`. */
+  selectedLabel?: ReactNode;
   disabled?: boolean;
 };
 export type SelectProps = {
@@ -15,6 +17,9 @@ export type SelectProps = {
   className?: string;
   disabled?: boolean;
   required?: boolean;
+  allowClear?: boolean;
+  /** Shows the selected option as a badge inside the trigger. */
+  badge?: boolean;
   onValueChange?: (value: string) => void;
   'aria-label'?: string;
   'aria-invalid'?: boolean;
@@ -27,6 +32,9 @@ export type SelectTriggerBindings = Omit<
 export type SelectContextValue = {
   options: SelectOption[];
   selected: string;
+  placeholder: ReactNode;
+  clear?: () => void;
+  badge: boolean;
   open: boolean;
   setOpen: (open: boolean) => void;
   trigger: SelectTriggerBindings;

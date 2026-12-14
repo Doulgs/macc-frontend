@@ -17,6 +17,28 @@ const commandIcons: Record<string, typeof CircleCheck> = {
   archive: Archive, payments: ArrowDownToLine,
 };
 
+export function recordEditor(spec: ResourceSpec, row: ApiRow, isDetail = false): Editor {
+  const fields =
+    spec.editFields ??
+    spec.fields.filter((field) =>
+      spec.path === '/transactions'
+        ? field.key !== 'type'
+        : ['/payables', '/receivables'].includes(spec.path)
+          ? field.key !== 'originalAmount'
+          : true,
+    );
+  return {
+    title: 'Editar registro',
+    path: spec.path + '/' + row.id,
+    fields,
+    method: 'patch',
+    row,
+    collection: isDetail && spec.path === '/sales' ? 'items'
+      : isDetail && spec.path === '/budgets' ? 'lines' : undefined,
+    includeVersion: spec.path === '/sales' || spec.path === '/budgets',
+  };
+}
+
 export function RecordActions({
   spec,
   row,
@@ -47,15 +69,6 @@ export function RecordActions({
     ) ?? [];
   if (isDetail && !canEdit && !actions.length)
     return <span className="muted text-muted-foreground">—</span>;
-  const editFields =
-    spec.editFields ??
-    spec.fields.filter((field) =>
-      spec.path === '/transactions'
-        ? field.key !== 'type'
-        : ['/payables', '/receivables'].includes(spec.path)
-          ? field.key !== 'originalAmount'
-          : true,
-    );
   if (!isDetail)
     return (
       <List.Actions id={row.id} label={'Menu de opções de ' + rowName(row)}>
@@ -67,14 +80,7 @@ export function RecordActions({
         {canEdit && (
           <List.Action
             onSelect={() =>
-              open({
-                title: 'Editar registro',
-                path: spec.path + '/' + row.id,
-                fields: editFields,
-                method: 'patch',
-                row,
-                includeVersion: advanced,
-              })
+              open(recordEditor(spec, row))
             }
           >
             <Pencil aria-hidden="true" /> Editar registro
@@ -101,16 +107,7 @@ export function RecordActions({
           variant="outline"
           size="small"
           onClick={() =>
-            open({
-              title: 'Editar registro',
-              path: spec.path + '/' + row.id,
-              fields: editFields,
-              method: 'patch',
-              row,
-              collection:
-                spec.path === '/sales' ? 'items' : spec.path === '/budgets' ? 'lines' : undefined,
-              includeVersion: advanced,
-            })
+            open(recordEditor(spec, row, isDetail))
           }
         >
           Editar

@@ -8,6 +8,7 @@ import { useModalContext } from '../core/modal-context';
 export function ModalHeader({
   title,
   subtitle,
+  compactSubtitle = false,
   icon,
   iconColor,
   actions,
@@ -15,6 +16,7 @@ export function ModalHeader({
 }: {
   title: ReactNode;
   subtitle?: string;
+  compactSubtitle?: boolean;
   icon?: ReactNode;
   iconColor?: string;
   actions?: ReactNode;
@@ -43,12 +45,12 @@ export function ModalHeader({
       >
         {icon ?? <PanelsTopLeft />}
       </span>
-      <div className="min-w-0 flex-1">
+      <div className="flex min-w-0 flex-1 flex-col">
         <Primitive.Title className="text-xl leading-7 font-semibold tracking-[-.02em] text-foreground">
           {title}
         </Primitive.Title>
         {subtitle && (
-          <Primitive.Description className="mt-1 text-sm leading-5 text-muted-foreground">
+          <Primitive.Description className={cn('text-sm leading-5 text-muted-foreground', !compactSubtitle && 'mt-1')}>
             {subtitle}
           </Primitive.Description>
         )}

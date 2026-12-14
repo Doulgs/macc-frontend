@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
-import { Input, inputClassName } from '@/components/ui/fields';
+import { Input, RequiredMark, inputClassName } from '@/components/ui/fields';
 import { agendaItemSchema, eventStatuses, taskStatuses, type AgendaItem } from '../agenda-model';
 
 export function AgendaEditor({
@@ -69,12 +69,12 @@ export function AgendaEditor({
     >
       <form className="grid gap-4" onSubmit={submit}>
         <label className="grid gap-1 text-sm font-medium">
-          Título
+          <span>Título<RequiredMark /></span>
           <Input autoFocus name="title" required maxLength={160} defaultValue={item.title} />
         </label>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="grid gap-1 text-sm font-medium">
-            {event ? 'Data' : 'Data (opcional)'}
+            <span>Data{event && <RequiredMark />}</span>
             <Input name="date" type="date" required={Boolean(event)} defaultValue={item.date} />
           </label>
           <label className="grid gap-1 text-sm font-medium">
@@ -98,7 +98,7 @@ export function AgendaEditor({
             </label>
             <div hidden={allDay} className={allDay ? undefined : 'grid grid-cols-2 gap-3'}>
               <label className="grid gap-1 text-sm font-medium">
-                Início
+                <span>Início<RequiredMark /></span>
                 <Input
                   name="start"
                   type="time"
@@ -108,7 +108,7 @@ export function AgendaEditor({
                 />
               </label>
               <label className="grid gap-1 text-sm font-medium">
-                Término
+                <span>Término<RequiredMark /></span>
                 <Input
                   name="end"
                   type="time"
@@ -119,7 +119,7 @@ export function AgendaEditor({
               </label>
             </div>
             <label className="grid gap-1 text-sm font-medium">
-              Local (opcional)
+              Local
               <Input name="location" maxLength={200} defaultValue={event.location} />
             </label>
           </>

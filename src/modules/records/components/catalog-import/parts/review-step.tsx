@@ -7,7 +7,7 @@ import { Field, Input, inputClassName, RadioCard, RadioCardGroup } from '@/compo
 import { Select } from '@/components/ui/select';
 import { cn } from '@/utils';
 import { productOrigins } from '../../../constants/resource-definitions.constants';
-import { displayDecimal, toDecimal } from '../core/import-values';
+import { toDecimal } from '../core/import-values';
 import { impliedMargin, invoiceCost, withPrice } from '../core/pricing';
 import type { ItemErrors } from '../core/validate-item';
 import type {
@@ -35,15 +35,15 @@ function Cell({ item, field, errors, onChange, className, placeholder, decimal }
 }) {
   const error = errors?.[field];
   return (
-    <input
+    <Input
       aria-label={field}
       aria-invalid={!!error}
       title={error}
-      value={decimal ? displayDecimal(item[field] as string) : (item[field] as string)}
+      value={item[field] as string}
       placeholder={placeholder}
-      inputMode={decimal ? 'decimal' : undefined}
+      masc={decimal ? (field === 'costPrice' || field === 'basePrice' ? 'money' : 'decimal') : undefined}
       onChange={(event) => onChange(field, event.target.value)}
-      className={cn('h-8 w-full min-w-0 rounded-lg border border-transparent bg-transparent px-2 text-sm tabular-nums outline-none transition-colors',
+      className={cn('h-8 min-h-0 py-0 shadow-none w-full min-w-0 rounded-lg border border-transparent bg-transparent px-2 text-sm tabular-nums outline-none transition-colors',
         'hover:border-control-border focus:border-primary focus:bg-card',
         error && 'border-danger/60 bg-danger-surface', className)}
     />
@@ -300,8 +300,8 @@ function FiscalEditor({ item, errors, hasSupplier, onChange }: {
       {fields.map(({ field, label, decimal }) => (
         <Field key={field} label={label} error={errors?.[field]}>
           {(props) => (
-            <Input {...props} className={inputClassName} inputMode={decimal ? 'decimal' : undefined}
-              value={decimal ? displayDecimal(item[field] as string) : (item[field] as string)}
+            <Input {...props} className={inputClassName} masc={decimal ? (field === 'costPrice' || field === 'basePrice' ? 'money' : 'decimal') : undefined}
+              value={item[field] as string}
               onChange={(event) => onChange(field, event.target.value)} />
           )}
         </Field>

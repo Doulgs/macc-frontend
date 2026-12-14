@@ -16,6 +16,7 @@ export const InputController = Object.assign(InputControllerRoot, {
   ClearButton: InputClearButton,
   Counter: InputCounter,
 });
+export { RequiredMark } from './parts/input-label';
 export { FieldRoot as Field } from './field';
 export { Input, Textarea, InputField } from './parts/input-field';
 export { InputLabel, InputContainer, InputIcon, InputHelperText, InputClearButton, InputCounter };
@@ -23,3 +24,5 @@ export { RadioCard, RadioCardGroup } from './parts/radio-card';
 export { inputClassName } from './core/input-styles';
 export { useInputController } from './hooks/use-input-controller';
 export type { FieldProps, FieldBindings, InputControllerProps } from './core/input-types';
+
+export type { InputMask } from './core/input-mask';

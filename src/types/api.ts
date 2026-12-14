@@ -23,6 +23,7 @@ export type Workspace = {
   documentNumber?: string;
   currency: string;
   timezone: string;
+  decimalPlaces?: number;
   role?: string;
   isPrimary?: boolean;
 };

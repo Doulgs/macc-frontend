@@ -23,7 +23,9 @@ export function parseFields(
       const amount = decimalInput(value);
       if (!amount || !/^-?\d{1,16}(?:\.\d{1,4})?$/.test(amount))
         errors[name] = 'Informe um valor decimal válido.';
-      else if (new Decimal(amount).isNegative() && field.key !== 'initialBalance')
+      else if (field.min !== undefined && new Decimal(amount).lessThan(field.min))
+        errors[name] = 'Valor mínimo: ' + field.min;
+      else if (field.min === undefined && new Decimal(amount).isNegative() && field.key !== 'initialBalance')
         errors[name] = 'Informe um valor positivo.';
       else if (new Decimal(amount).isZero() && !field.zero)
         errors[name] = 'Informe um valor maior que zero.';

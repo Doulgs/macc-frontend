@@ -108,13 +108,15 @@ export const customerFields: FieldSpec[] = [
   { key: 'address', label: 'Endereço', type: 'textarea', full: true },
 ];
 
+/** Catalog kind is fixed by each screen (products or services), so the form sends it without showing it. */
 export const catalogFields: FieldSpec[] = [
-  name,
+  { key: 'sku', label: 'Código', placeholder: 'Ex.: 000123', max: 60 },
+  { ...activeStatus, required: true, badge: true },
+  { key: 'name', label: 'Descrição', required: true, placeholder: 'Nome completo do item', max: 160 },
+  { key: 'complement', label: 'Complemento', placeholder: 'Informação adicional', max: 160 },
+  { key: 'unit', label: 'Unidade', type: 'select', resource: '/catalog-items/units', default: 'UN' },
   ...appearanceFields,
-  { key: 'kind', label: 'Tipo', type: 'select', options: catalogTypes, required: true },
-  { key: 'sku', label: 'SKU' },
-  { key: 'unit', label: 'Unidade' },
-  { key: 'basePrice', label: 'Preço base', type: 'amount', required: true, zero: true },
+  { key: 'kind', label: 'Tipo', type: 'select', options: catalogTypes, required: true, hidden: true },
 ];
 
 /** NF-e product origin codes (tag `orig`). */
@@ -130,29 +132,61 @@ export const productOrigins = options({
   '8': '8 - Nacional, importação acima de 70%',
 });
 
-const rate = (key: string, label: string): FieldSpec => ({ key, label: label + ' (%)', type: 'amount', zero: true, max: 100 });
-const purchaseFields: FieldSpec[] = [
-  { key: 'supplierId', label: 'Fornecedor', type: 'select', resource: '/suppliers' },
-  { key: 'supplierCode', label: 'Código no fornecedor' },
-  { key: 'costPrice', label: 'Custo', type: 'amount', zero: true },
-  { key: 'marginPercent', label: 'Margem (%)', type: 'amount', zero: true },
+const rate = (key: string, label: string): FieldSpec => ({
+  key, label, type: 'amount', zero: true, max: 100, placeholder: '0,00', suffix: '%', masc: 'decimal',
+});
+const money = (key: string, label: string, placeholder = '0,00'): FieldSpec => ({
+  key, label, type: 'amount', zero: true, placeholder, prefix: 'R$',
+});
+const decimal = (key: string, label: string, placeholder: string, suffix?: string): FieldSpec => ({
+  key, label, type: 'amount', zero: true, placeholder, suffix, masc: 'decimal',
+});
+
+const productFields: FieldSpec[] = [
+  { key: 'barcode', label: 'Código de barras (GTIN)', placeholder: 'Ex.: 7891234567895', max: 14 },
+  decimal('grossWeight', 'Peso bruto', '0,000', 'kg'),
+  decimal('netWeight', 'Peso líquido', '0,000', 'kg'),
+  decimal('volumeFactor', 'Fator volume', '1,00'),
 ];
 
-/** Catalog form per kind: products carry goods taxes, services carry ISS. */
+const referenceFields: FieldSpec[] = [
+  { key: 'supplierCode', label: 'Cód. fornecedor', max: 60, placeholder: 'Ex.: FOR-1020' },
+  { key: 'originalCode', label: 'Cód. original', max: 60, placeholder: 'Ex.: 0986AF1234' },
+  { key: 'manufacturerCode', label: 'Cód. do fabricante', max: 60, placeholder: 'Ex.: MF-55021' },
+];
+
+const pricingFields: FieldSpec[] = [
+  { key: 'supplierId', label: 'Fornecedor', type: 'select', resource: '/suppliers' },
+  { ...money('basePrice', 'Preço de venda'), required: true },
+  { ...decimal('marginPercent', 'Margem', '0,00', '%'), min: -100, max: 10_000 },
+  rate('commissionPercent', 'Comissão'),
+  money('freightAmount', 'Frete'),
+  money('supplierPrice', 'Preço do fornecedor', '0,0000'),
+  { key: 'supplierPriceDate', label: 'Data do preço do fornecedor', type: 'date' },
+  money('costPrice', 'Último custo', '0,0000'),
+  { key: 'costPriceDate', label: 'Data', type: 'date' },
+  decimal('costFactor', 'Fator', '0,0000'),
+  { key: 'costFactorDate', label: 'Data do fator', type: 'date' },
+];
+
+/** Catalog form per kind: products carry goods data and taxes, services carry ISS. */
 export function catalogFieldsFor(kind: 'PRODUCT' | 'SERVICE'): FieldSpec[] {
   return kind === 'PRODUCT' ? [
     ...catalogFields,
-    { key: 'barcode', label: 'Código de barras (GTIN)' },
-    ...purchaseFields,
-    { key: 'ncm', label: 'NCM' },
-    { key: 'cest', label: 'CEST' },
-    { key: 'cfop', label: 'CFOP' },
+    ...productFields,
+    ...referenceFields,
+    ...pricingFields,
     { key: 'origin', label: 'Origem', type: 'select', options: productOrigins },
-    rate('icmsRate', 'ICMS'), rate('ipiRate', 'IPI'), rate('pisRate', 'PIS'), rate('cofinsRate', 'COFINS'),
+    { key: 'ncm', label: 'NCM', placeholder: '0000.00.00', max: 10 },
+    { key: 'cest', label: 'CEST', placeholder: '00.000.00', max: 9 },
+    { key: 'cfop', label: 'CFOP', placeholder: '0000', max: 4 },
+    rate('ipiRate', 'Alíquota IPI'), rate('icmsRate', 'Alíquota ICMS'),
+    rate('pisRate', 'Alíquota PIS'), rate('cofinsRate', 'Alíquota COFINS'),
   ] : [
     ...catalogFields,
-    ...purchaseFields,
-    rate('issRate', 'ISS'), rate('pisRate', 'PIS'), rate('cofinsRate', 'COFINS'),
+    ...referenceFields,
+    ...pricingFields,
+    rate('issRate', 'Alíquota ISS'), rate('pisRate', 'Alíquota PIS'), rate('cofinsRate', 'Alíquota COFINS'),
   ];
 }
 
@@ -185,10 +219,18 @@ function catalogResource(kind: 'PRODUCT' | 'SERVICE', title: string, createLabel
     read: 'catalog.read',
     write: 'catalog.write',
     fields: catalogFieldsFor(kind),
-    editFields: [...catalogFieldsFor(kind), activeStatus],
+    editFields: catalogFieldsFor(kind),
     statuses: activeStatuses,
     fixedFilters: { kind },
-    columns: [
+    columns: kind === 'PRODUCT' ? [
+      { key: 'name', label: itemLabel, type: 'catalog-item' },
+      { key: 'sku', label: 'Código', align: 'center' },
+      { key: 'barcode', label: 'Barra', align: 'center' },
+      { key: 'unit', label: 'Unidade', align: 'center' },
+      { key: 'costPrice', label: 'Custo', type: 'money', align: 'center' },
+      { key: 'basePrice', label: 'Preço', type: 'money', align: 'center' },
+      { ...status, align: 'center' },
+    ] : [
       { key: 'name', label: itemLabel },
       { key: 'sku', label: 'SKU' },
       { key: 'unit', label: 'Unidade' },
@@ -472,6 +514,7 @@ export const budgetLineFields: FieldSpec[] = [
     key: 'alertPercentage',
     label: 'Alerta (%)',
     type: 'amount',
+    masc: 'decimal',
     default: '80',
     zero: true,
     max: 100,
@@ -482,7 +525,7 @@ export const budgetLineFields: FieldSpec[] = [
 export const saleItemFields: FieldSpec[] = [
   { key: 'catalogItemId', label: 'Item do catálogo', type: 'select', resource: '/catalog-items' },
   { ...description, required: false },
-  { key: 'quantity', label: 'Quantidade', type: 'amount', default: '1', required: true },
+  { key: 'quantity', label: 'Quantidade', type: 'amount', masc: 'decimal', default: '1', required: true },
   { key: 'unitPrice', label: 'Preço unitário', type: 'amount', zero: true },
   { key: 'discountAmount', label: 'Desconto', type: 'amount', zero: true },
 ];

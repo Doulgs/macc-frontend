@@ -43,6 +43,7 @@ export const InputControllerRoot = forwardRef<HTMLInputElement, InputControllerP
           error,
           hint,
           contained: true,
+          required: props.required,
           value: state.value,
           setValue: state.setValue,
           inputRef: state.inputRef,

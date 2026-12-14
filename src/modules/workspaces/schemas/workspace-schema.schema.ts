@@ -8,6 +8,7 @@ export const workspaceSchema = z.object({
   documentType: z.enum(['', ...documentTypes]),
   documentNumber: z.string().trim().max(32),
   currency: z.literal('BRL'),
+  decimalPlaces: z.number().int().min(0).max(4),
   timezone: z
     .string()
     .trim()

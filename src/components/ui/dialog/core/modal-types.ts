@@ -26,6 +26,7 @@ export type DialogProps = {
   onOpenChange: (open: boolean) => void;
   title: string;
   description?: string;
+  compactDescription?: boolean;
   children: ReactNode;
   busy?: boolean;
   icon?: ReactNode;

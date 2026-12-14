@@ -1,5 +1,6 @@
 'use client';
 import { PickerIcon } from '@/components/ui/icon-picker';
+import { CatalogItemCell } from './catalog-item-cell';
 import { List } from '@/components/ui/list';
 import { useMemo } from 'react';
 import Link from 'next/link';
@@ -78,6 +79,17 @@ export function EntityTable({
             return dateLabel(value, workspace.timezone);
           case 'status':
             return <StatusBadge value={value} />;
+          case 'catalog-item':
+            return (
+              <CatalogItemCell
+                id={row.original.id}
+                onOpen={onOpenRow ? () => onOpenRow(row.original) : undefined}
+                title={String(value ?? rowName(row.original))}
+                description={typeof row.original.complement === 'string' ? row.original.complement : undefined}
+                imageKey={typeof row.original.imageKey === 'string' ? row.original.imageKey : undefined}
+                icon={typeof icon === 'string' ? icon : undefined}
+              />
+            );
           case 'link':
             return (
               <Link href={detailRoute + '/' + row.original.id}>
@@ -99,7 +111,7 @@ export function EntityTable({
         : <List.Actions id={copyRowId ? row.original.id : undefined} />,
     });
     return fields;
-  }, [columns, actions, workspace, detailRoute, copyRowId]);
+  }, [columns, actions, workspace, detailRoute, copyRowId, onOpenRow]);
   // The table instance is used locally. React Compiler must not memoize its getters.
   // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable({
@@ -118,6 +130,7 @@ export function EntityTable({
       )
       .map((column) => column.key),
   );
+  const centered = new Set(columns.filter((column) => column.align === 'center').map((column) => column.key));
   const [sortField, direction] = (sort ?? '').split(',');
   return (
     <List.Body
@@ -138,7 +151,9 @@ export function EntityTable({
                   <th
                     key={header.id}
                     className={
-                      header.column.id === 'actions' ? 'w-12 text-right' : numeric.has(header.column.id) ? 'text-right tabular-nums' : undefined
+                      header.column.id === 'actions' ? 'w-12 text-right'
+                        : centered.has(header.column.id) ? 'text-center'
+                        : numeric.has(header.column.id) ? 'text-right tabular-nums' : undefined
                     }
                     scope="col"
                     aria-sort={
@@ -190,9 +205,11 @@ export function EntityTable({
                     className={
                       cell.column.id === 'actions'
                         ? 'w-12 text-right'
-                        : numeric.has(cell.column.id)
-                        ? 'text-right whitespace-nowrap tabular-nums'
-                        : 'max-w-80 break-words'
+                        : centered.has(cell.column.id)
+                          ? 'text-center whitespace-nowrap tabular-nums'
+                          : numeric.has(cell.column.id)
+                            ? 'text-right whitespace-nowrap tabular-nums'
+                            : 'max-w-80 break-words'
                     }
                     data-label={cell.column.id === 'actions' ? 'Menu de opções' : String(cell.column.columnDef.header ?? '')}
                   >

@@ -2,7 +2,11 @@
 import type { ComponentPropsWithoutRef } from 'react';
 import { cn } from '@/utils';
 import { useInputControllerContext } from '../core/input-context';
-export function InputLabel({ className, ...props }: ComponentPropsWithoutRef<'label'>) {
+export function RequiredMark() {
+  return <span aria-hidden="true" className="ml-1 text-danger">*</span>;
+}
+
+export function InputLabel({ className, children, ...props }: ComponentPropsWithoutRef<'label'>) {
   const ctx = useInputControllerContext();
   return (
     <label
@@ -13,6 +17,9 @@ export function InputLabel({ className, ...props }: ComponentPropsWithoutRef<'la
         className,
       )}
       {...props}
-    />
+    >
+      {children}
+      {ctx.required && <RequiredMark />}
+    </label>
   );
 }
